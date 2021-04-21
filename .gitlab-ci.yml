@@ -2,6 +2,7 @@
 stages:
   - build
   - build-prod
+  - deploy
 
 default:
   image: docker:stable
@@ -42,3 +43,15 @@ build:skosmos:
         --tag $CI_REGISTRY_IMAGE/skosmos:latest
     - docker push $CI_REGISTRY_IMAGE/skosmos:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE/skosmos:latest
+
+deploy_prod:
+  type: deploy
+  # environment:
+  #   name: staging
+  #   url: example.com
+  script:
+    - >
+      ssh -o StrictHostKeyChecking=accept-new -p 22992 deploy@vokabular.bs.no
+      "~/skosmos-stack/deploy.sh $CI_REGISTRY_IMAGE/skosmos:$CI_COMMIT_SHA"
+  only:
+    - master
