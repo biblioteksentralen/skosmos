@@ -32,7 +32,9 @@ RUN docker-php-ext-configure opcache --enable-opcache \
 # Overwrite default Apache vhost config
 COPY 000-default.conf /etc/apache2/sites-available/
 
-COPY skosmos-entrypoint /usr/local/bin/
+COPY docker-entrypoint.sh /usr/local/bin/
 
-ENTRYPOINT ["/usr/local/bin/skosmos-entrypoint"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["apache2-foreground"]
+
+HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 CMD curl -sS --fail 'http://localhost/rest/v1/health' || exit 1
