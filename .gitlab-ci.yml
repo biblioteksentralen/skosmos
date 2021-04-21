@@ -13,6 +13,13 @@ services:
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
+before_script:
+  - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+  - eval $(ssh-agent -s)
+  - echo "$DEPLOY_USER_SSH_KEY" | ssh-add -
+  - mkdir -p ~/.ssh
+  - chmod 700 ~/.ssh
+
 build:skosmos_base:
   stage: build
   only:
