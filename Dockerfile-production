@@ -1,5 +1,5 @@
 ARG COMPOSER_AUTH
-ARG BASE_IMAGE=latest
+ARG BASE_IMAGE
 
 FROM ${BASE_IMAGE}
 # FROM docker.pkg.github.com/danmichaelo/skosmos-stack/skosmos-base:latest

@@ -18,7 +18,7 @@
 :config a skosmos:Configuration ;
     # SPARQL endpoint
     # a local Fuseki server is usually on fuseki:3030
-    skosmos:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    skosmos:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     # use the dev.finto.fi endpoint where the example vocabularies reside
     # skosmos:sparqlEndpoint <http://api.dev.finto.fi/sparql> ;
     # sparql-query extension, or "Generic" for plain SPARQL 1.1
@@ -89,7 +89,7 @@
 #     skosmos:marcSourceCode "bs-nasj" ;
 #     skosmos:useModified "true";
 #     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-#     void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+#     void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
 #     skosmos:sparqlGraph <https://graph.bs.no/bs-nasj> ;
 #     skosmos:mainConceptScheme <https://id.bs.no/bs-nasj/> ;
 # .
@@ -112,7 +112,7 @@
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi-emner> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
 .
@@ -135,7 +135,7 @@
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi-geografisk> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
 .
@@ -158,7 +158,7 @@
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi-sjanger-form> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
 .
@@ -181,7 +181,7 @@
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi-personer> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
 .
@@ -204,7 +204,7 @@
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi-korporasjoner> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
 .
@@ -226,7 +226,7 @@
 #     skosmos:showChangeList "true" ;
 #     skosmos:showStatistics "true" ;
 #     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-#     void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+#     void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
 #     skosmos:sparqlGraph <https://graph.bs.no/ex1> ;
 #     skosmos:mainConceptScheme <https://id.bs.no/ex1/> ;
 # .
@@ -247,7 +247,7 @@
 #     skosmos:showChangeList "true" ;
 #     skosmos:showStatistics "true" ;
 #     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-#     void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+#     void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
 #     skosmos:sparqlGraph <https://graph.bs.no/ex2> ;
 #     skosmos:mainConceptScheme <https://id.bs.no/ex2/> ;
 # .
@@ -269,7 +269,7 @@
     skosmos:shortName "WebDewey";
     skosmos:useModified "true";
     skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
-    void:sparqlEndpoint <http://fuseki_cache.svc:8001/ds/sparql> ;
+    void:sparqlEndpoint <http://fuseki_cache.svc/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/webdewey> ;
 .
 
