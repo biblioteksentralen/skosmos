@@ -58,7 +58,7 @@ deploy_prod:
   #   url: example.com
   script:
     - >
-      ssh -o StrictHostKeyChecking=accept-new -p 22992 deploy@vokabular.bs.no
-      "~/skosmos-stack/deploy.sh $CI_REGISTRY_IMAGE/skosmos:$CI_COMMIT_SHA"
+      ssh -o StrictHostKeyChecking=accept-new -p 22992 deploy@vokabular.bs.no ~/deploy-images.sh
+      '{"'$CI_REGISTRY_IMAGE/skosmos'":"'$CI_COMMIT_SHA'"}'
   only:
     - master
