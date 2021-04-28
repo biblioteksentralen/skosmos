@@ -29,6 +29,11 @@ RUN docker-php-ext-configure opcache --enable-opcache \
             xsl \
             zip
 
+# Enable modproxy for the id service
+RUN ln -s /etc/apache2/mods-available/proxy.load /etc/apache2/mods-enabled/proxy.load \
+    && ln -s /etc/apache2/mods-available/proxy_http.load /etc/apache2/mods-enabled/proxy_http.load \
+    && ln -s /etc/apache2/mods-available/ssl.load /etc/apache2/mods-enabled/ssl.load
+
 # Overwrite default Apache vhost config
 COPY 000-default.conf /etc/apache2/sites-available/
 
