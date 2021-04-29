@@ -51,14 +51,14 @@ build:skosmos:
     - docker push $CI_REGISTRY_IMAGE/skosmos:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE/skosmos:latest
 
-deploy_prod:
+deploy:prod:
   type: deploy
+  only:
+    - master
   # environment:
   #   name: staging
   #   url: example.com
   script:
-    - >
-      ssh -o StrictHostKeyChecking=accept-new -p 22992 deploy@vokabular.bs.no /home/deploy/deploy-images.sh
-      '{"'$CI_REGISTRY_IMAGE/skosmos'":"'$CI_COMMIT_SHA'"}'
-  only:
-    - master
+    - echo "{\"$CI_REGISTRY_IMAGE/skosmos\":\"$CI_COMMIT_SHA\"}" |
+        ssh -o StrictHostKeyChecking=accept-new -p 22992 deploy@vokabular.bs.no
+        /home/deploy/deploy-images.sh '"$(</dev/stdin)"'
