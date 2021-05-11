@@ -37,9 +37,9 @@ deploy:prod:
   stage: deploy
   only:
     - master
-  # environment:
-  #   name: staging
-  #   url: example.com
+  environment:
+    name: prod
+    url: https://vokabular.bs.no/
   script:
     - echo "{\"$CI_REGISTRY_IMAGE/skosmos\":\"$CI_COMMIT_SHA\"}" |
         ssh -o StrictHostKeyChecking=accept-new -p 22992 deploy@vokabular.bs.no
