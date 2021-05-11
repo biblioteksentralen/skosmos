@@ -5,20 +5,39 @@ CONFIG_FILE=/etc/apache2/sites-available/000-default.conf
 
 SERVER_NAME=${SERVER_NAME:-localhost}
 SERVER_NAME_ID_SERVICE=${SERVER_NAME_ID_SERVICE:-localhost}
+APP_ENV=${APP_ENV:-prod}
+SCRIPT_DIR="$(dirname "$BASH_SOURCE")"
 
-# Set server name so it's not determined from the Host header (which can lead to various host header attacks)
-echo "Server name: $SERVER_NAME"
-sed -ri -e "s/\{\{SERVER_NAME\}\}/${SERVER_NAME}/" $CONFIG_FILE
+echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+echo "Configuring and starting Apache"
+echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+echo ":: SCRIPT_DIR: $SCRIPT_DIR"
+echo ":: Config file: $CONFIG_FILE"
+echo ":: Skosmos host: $SERVER_NAME"
+echo ":: ID service host: $SERVER_NAME"
+echo ":: APP_ENV: $APP_ENV"
+echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 
-# Set server name so it's not determined from the Host header (which can lead to various host header attacks)
-echo "Server name id service: $SERVER_NAME_ID_SERVICE"
+# Avoid host header attacks by using  fixed server names
+sed -ri -e "s/\{\{SERVER_NAME\}\}/${SERVER_NAME}/g" $CONFIG_FILE
 sed -ri -e "s/\{\{SERVER_NAME_ID_SERVICE\}\}/${SERVER_NAME_ID_SERVICE}/g" $CONFIG_FILE
 
-if [[ ! -z "${SERVER_ADMIN+x}" ]]; then
-    # Set server name so it's not determined from the Host header (which can lead to various host header attacks)
+# Set server admin
+if [[ -n "${SERVER_ADMIN+x}" ]]; then
     echo "Server admin: $SERVER_ADMIN"
     sed -ri -e "s/^(\s*)#? ?ServerAdmin .*/\1ServerAdmin ${SERVER_ADMIN}/g" $CONFIG_FILE
 fi
+
+# PHP settings
+if [[ "$APP_ENV" == "prod" ]]; then
+    cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+    cp "$SCRIPT_DIR/opcache.ini" "$PHP_INI_DIR/conf.d/"
+else
+    cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+fi
+sed -i "s/;date.timezone =.*/date.timezone = UTC/" "$PHP_INI_DIR/php.ini" \
+    && sed -i "s/memory_limit = 128M/memory_limit = 348M/" "$PHP_INI_DIR/php.ini" \
+    && sed -i "s/file_uploads = On/file_uploads = Off/" "$PHP_INI_DIR/php.ini"
 
 echo Starting server
 exec docker-php-entrypoint "$@"

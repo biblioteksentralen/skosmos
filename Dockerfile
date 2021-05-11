@@ -1,5 +1,7 @@
 FROM php:7.4-apache
 
+ARG COMPOSER_AUTH
+
 RUN apt-get update \
     && \
         apt-get -y install \
@@ -16,7 +18,8 @@ RUN apt-get update \
             echo "${locale}.UTF-8 UTF-8" >> /etc/locale.gen ; \
         done \
     && \
-        locale-gen
+        locale-gen \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN a2enmod rewrite
 
@@ -37,9 +40,18 @@ RUN ln -s /etc/apache2/mods-available/proxy.load /etc/apache2/mods-enabled/proxy
 # Overwrite default Apache vhost config
 COPY 000-default.conf /etc/apache2/sites-available/
 
-COPY docker-entrypoint.sh /usr/local/bin/
+# Composer deps
+COPY composer.json /var/www/html/
+RUN curl -sS https://getcomposer.org/installer | php --
+RUN mkdir -p /var/www/html/controller /var/www/html/model/sparql
+RUN php composer.phar install --no-interaction --no-dev --no-suggest --optimize-autoloader --profile
 
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+COPY . /var/www/html
+
+COPY docker-entrypoint.sh opcache.ini /docker/
+
+ENTRYPOINT ["/docker/docker-entrypoint.sh"]
+
 CMD ["apache2-foreground"]
 
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 CMD curl -sS --fail 'http://localhost/rest/v1/health' || exit 1
