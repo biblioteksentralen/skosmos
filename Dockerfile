@@ -46,9 +46,10 @@ RUN curl -sS https://getcomposer.org/installer | php --
 RUN mkdir -p /var/www/html/controller /var/www/html/model/sparql
 RUN php composer.phar install --no-interaction --no-dev --no-suggest --optimize-autoloader --profile
 
-COPY . /var/www/html
-
 COPY docker-entrypoint.sh opcache.ini /docker/
+
+COPY . /var/www/html
+RUN php composer.phar dump-autoload --optimize
 
 ENTRYPOINT ["/docker/docker-entrypoint.sh"]
 
