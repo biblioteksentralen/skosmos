@@ -2,7 +2,6 @@ build
 vendor
 report
 components
-plugins/*
 !README
 composer.phar
 composer.lock

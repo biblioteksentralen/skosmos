@@ -1,0 +1,3 @@
+[submodule "plugins/skosmos-widget-bibbikatalog"]
+	path = plugins/skosmos-widget-bibbikatalog
+	url = git@gitlab.com:bibsent/skosmos-widget-bibbikatalog.git
