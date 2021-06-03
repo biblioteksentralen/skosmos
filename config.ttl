@@ -147,7 +147,7 @@
     dc:subject :cat_general ;
     dc:type mdrtype:TAXONOMY ;
     void:uriSpace "https://id.bs.no/bibbi/";
-    # skosmos:groupClass skos:Collection;
+    skosmos:groupClass skos:Collection;
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
     skosmos:shortName "Bibbi sjanger/form";
