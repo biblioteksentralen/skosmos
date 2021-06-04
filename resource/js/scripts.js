@@ -497,9 +497,18 @@ function loadMappingProperties(concept, lang, contentLang, $htmlElement, concept
     data: $.param({'uri': concept.uri, lang: lang, clang: contentLang}),
     success: function(data) {
 
+
+        console.log('[script.js] loadMappingProperties->success');
       // The JSKOS REST mapping properties call will have added more resources into the graph. The graph
       // is returned alongside the mapping properties, so now we just need to replace it on the UI.
-      $('script[type="application/ld+json"]')[0].innerHTML = data.graph;
+      if (!$('script[type="application/ld+json"]').length) {
+          console.warn("[loadMappingProperties] Need to create JSKOS container first");
+          updateJsonLD(JSON.parse(data.graph));
+      } else {
+          console.info("[loadMappingProperties] JSKOS container OK");
+          $('script[type="application/ld+json"]')[0].innerHTML = data.graph;
+      }
+
 
       var conceptProperties = [];
       for (var i = 0; i < data.mappings.length; i++) {
