@@ -94,10 +94,10 @@
 #     skosmos:mainConceptScheme <https://id.bs.no/bs-nasj/> ;
 # .
 
-:bibbi-emner a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter: emner"@nb,
-        "Bibbi autoritetar: emne"@nn,
-        "Bibbi authorities: topics"@en ;
+:bibbi a skosmos:Vocabulary, void:Dataset ;
+    dc:title "Bibbi autoriteter"@nb,
+        "Bibbi autoritetar"@nn,
+        "Bibbi authorities"@en ;
     dc:subject :cat_general ;
     dc:type mdrtype:TAXONOMY ;
     void:uriSpace "https://id.bs.no/bibbi/";
@@ -105,7 +105,7 @@
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
     skosmos:shortName "Bibbi emner";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
+    skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showChangeList "true" ;
     skosmos:showStatistics "true" ;
@@ -113,122 +113,7 @@
     skosmos:useModified "true";
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi-emner> ;
-    skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
-.
-
-:bibbi-geografisk a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter: steder"@nb,
-        "Bibbi autoritetar: stadar"@nn,
-        "Bibbi authorities: places"@en ;
-    dc:subject :cat_general ;
-    dc:type mdrtype:TAXONOMY ;
-    void:uriSpace "https://id.bs.no/bibbi/";
-    # skosmos:groupClass skos:Collection;
-    skosmos:language "nb", "nn";
-    skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi geografisk";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
-    skosmos:showTopConcepts "false";
-    skosmos:showChangeList "true" ;
-    skosmos:showStatistics "true" ;
-    skosmos:marcSourceCode "bibbi" ;
-    skosmos:useModified "true";
-    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi-geografisk> ;
-    skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
-.
-
-:bibbi-sjanger-form a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter: sjanger/form"@nb,
-        "Bibbi autoritetar: sjanger/form"@nn,
-        "Bibbi authorities: genre/form"@en ;
-    dc:subject :cat_general ;
-    dc:type mdrtype:TAXONOMY ;
-    void:uriSpace "https://id.bs.no/bibbi/";
-    skosmos:groupClass skos:Collection;
-    skosmos:language "nb", "nn";
-    skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi sjanger/form";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
-    skosmos:showTopConcepts "false";
-    skosmos:showChangeList "true" ;
-    skosmos:showStatistics "true" ;
-    skosmos:marcSourceCode "bibbi" ;
-    skosmos:useModified "true";
-    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi-sjanger-form> ;
-    skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
-.
-
-:bibbi-personer a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter: personer"@nb,
-        "Bibbi autoritetar: personar"@nn,
-        "Bibbi authorities: persons"@en ;
-    dc:subject :cat_general ;
-    dc:type mdrtype:TAXONOMY ;
-    void:uriSpace "https://id.bs.no/bibbi/";
-    # skosmos:groupClass skos:Collection;
-    skosmos:language "nb", "nn";
-    skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi personer";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
-    skosmos:showTopConcepts "false";
-    skosmos:showChangeList "true" ;
-    skosmos:showStatistics "true" ;
-    skosmos:marcSourceCode "bibbi" ;
-    skosmos:useModified "true";
-    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi-personer> ;
-    skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
-.
-
-:bibbi-korporasjoner a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter: korporasjoner"@nb,
-        "Bibbi autoritetar: korporasjonar"@nn,
-        "Bibbi authorities: corporations"@en ;
-    dc:subject :cat_general ;
-    dc:type mdrtype:TAXONOMY ;
-    void:uriSpace "https://id.bs.no/bibbi/";
-    # skosmos:groupClass skos:Collection;
-    skosmos:language "nb", "nn";
-    skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi korporasjoner";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
-    skosmos:showTopConcepts "false";
-    skosmos:showChangeList "true" ;
-    skosmos:showStatistics "true" ;
-    skosmos:marcSourceCode "bibbi" ;
-    skosmos:useModified "true";
-    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi-korporasjoner> ;
-    skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
-.
-
-:bibbi-arrangementer a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter: arrangementer"@nb,
-        "Bibbi autoritetar: arrangement"@nn,
-        "Bibbi authorities: events"@en ;
-    dc:subject :cat_general ;
-    dc:type mdrtype:TAXONOMY ;
-    void:uriSpace "https://id.bs.no/bibbi/";
-    # skosmos:groupClass skos:Collection;
-    skosmos:language "nb", "nn";
-    skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi arrangementer";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
-    skosmos:showTopConcepts "false";
-    skosmos:showChangeList "true" ;
-    skosmos:showStatistics "true" ;
-    skosmos:marcSourceCode "bibbi" ;
-    skosmos:useModified "true";
-    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
-    void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi-arrangementer> ;
+    skosmos:sparqlGraph <https://graph.bs.no/bibbi> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
 .
 
