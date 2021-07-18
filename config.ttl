@@ -27,7 +27,7 @@
     # whether to enable collation in sparql queries
     skosmos:sparqlCollationEnabled false ;
     # HTTP client configuration
-    skosmos:sparqlTimeout 120 ;  # Needed mainly for the vocabularyStatistics call, which can take ~ 90 secs
+    skosmos:sparqlTimeout 150 ;  # Needed mainly for the vocabularyStatistics call, which can take ~ 120 secs
     skosmos:httpTimeout 5 ;
     # customize the service name
     skosmos:serviceName "Biblioteksentralens vokabulartjeneste" ;
@@ -104,7 +104,7 @@
     skosmos:groupClass skos:Collection;
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi emner";
+    skosmos:shortName "Bibbi";
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showChangeList "true" ;
@@ -170,12 +170,12 @@
     skosmos:defaultLanguage "nb";
     skosmos:showTopConcepts "true";
     skosmos:showChangeList "true";
-    skosmos:showStatistics "false" ;
+    skosmos:showStatistics "true" ;
     skosmos:alphabeticalListQualifier skos:notation ;
     skosmos:searchByNotation "true";
     skosmos:shortName "WebDewey";
     skosmos:useModified "true";
-    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
+    skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/webdewey> ;
 .
