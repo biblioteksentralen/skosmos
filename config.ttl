@@ -11,6 +11,8 @@
 @prefix skosmos: <http://purl.org/net/skosmos#> .
 @prefix isothes: <http://purl.org/iso25964/skos-thes#> .
 @prefix mdrtype: <http://publications.europa.eu/resource/authority/dataset-type/> .
+@prefix schema: <https://schema.org/> .
+@prefix bs: <https://schema.bs.no/> .
 @prefix : <#> .
 
 # Skosmos main configuration
@@ -111,6 +113,7 @@
     skosmos:showStatistics "true" ;
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
+    skosmos:showPropertyInSearch schema:birthDate , bs:nationality ;
     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi> ;
