@@ -13,6 +13,7 @@ RUN apt-get update \
             libzip-dev \
             zlib1g-dev \
             git \
+            msmtp \
     && \
         for locale in en_GB en_US fi_FI fr_FR sv_SE nb_NO nn_NO; do \
             echo "${locale}.UTF-8 UTF-8" >> /etc/locale.gen ; \
@@ -39,6 +40,9 @@ RUN ln -s /etc/apache2/mods-available/proxy.load /etc/apache2/mods-enabled/proxy
 
 # Overwrite default Apache vhost config
 COPY 000-default.conf /etc/apache2/sites-available/
+
+# Configure PHP to use mSMTP
+RUN echo 'sendmail_path = "/usr/bin/msmtp -t"' >> /usr/local/etc/php/conf.d/mail.ini
 
 # Composer deps
 COPY composer.json /var/www/html/

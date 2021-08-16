@@ -18,7 +18,7 @@ echo ":: ID service host: $SERVER_NAME"
 echo ":: APP_ENV: $APP_ENV"
 echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 
-# Avoid host header attacks by using  fixed server names
+# Avoid host header attacks by using a fixed server name
 sed -ri -e "s/\{\{SERVER_NAME\}\}/${SERVER_NAME}/g" $CONFIG_FILE
 sed -ri -e "s/\{\{SERVER_NAME_ID_SERVICE\}\}/${SERVER_NAME_ID_SERVICE}/g" $CONFIG_FILE
 
@@ -38,6 +38,24 @@ fi
 sed -i "s/;date.timezone =.*/date.timezone = UTC/" "$PHP_INI_DIR/php.ini" \
     && sed -i "s/memory_limit = 128M/memory_limit = 348M/" "$PHP_INI_DIR/php.ini" \
     && sed -i "s/file_uploads = On/file_uploads = Off/" "$PHP_INI_DIR/php.ini"
+
+# Configure mail
+# Reference: https://marlam.de/msmtp/msmtp.html
+cat <<EOF >/etc/msmtprc
+account default
+host $SMTP_HOST
+port $SMTP_PORT
+domain $SMTP_DOMAIN
+tls on
+tls_starttls on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+tls_certcheck on
+auth on
+user $SMTP_USER
+password "$SMTP_PASSWORD"
+from "$SMTP_SENDER"
+logfile -
+EOF
 
 echo Starting server
 exec docker-php-entrypoint "$@"
