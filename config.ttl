@@ -56,9 +56,9 @@
     # customize the css by adding your own stylesheet
     skosmos:customCss "resource/css/bibsent.css" ;
     # default email address where to send the feedback
-    skosmos:feedbackAddress "" ;
+    skosmos:feedbackAddress "kundeservice@bibsent.no" ;
     # email address to set as the sender for feedback messages
-    skosmos:feedbackSender "" ;
+    skosmos:feedbackSender "tilbakemelding@vokabular.bs.no" ;
     # email address to set as the envelope sender for feedback messages
     skosmos:feedbackEnvelopeSender "" ;
     # whether to display the ui language selection as a dropdown (useful for cases where there are more than 3 languages)
