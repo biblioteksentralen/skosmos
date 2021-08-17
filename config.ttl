@@ -56,7 +56,7 @@
     # customize the css by adding your own stylesheet
     skosmos:customCss "resource/css/bibsent.css" ;
     # default email address where to send the feedback
-    skosmos:feedbackAddress "kundeservice@bibsent.no" ;
+    skosmos:feedbackAddress "Dan.Michael.Heggo@bibsent.no" ;
     # email address to set as the sender for feedback messages
     skosmos:feedbackSender "tilbakemelding@vokabular.bs.no" ;
     # email address to set as the envelope sender for feedback messages
@@ -107,7 +107,7 @@
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
     skosmos:shortName "Bibbi";
-    skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
+    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showChangeList "true" ;
     skosmos:showStatistics "true" ;
@@ -178,7 +178,7 @@
     skosmos:searchByNotation "true";
     skosmos:shortName "WebDewey";
     skosmos:useModified "true";
-    skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
+    skosmos:feedbackRecipient "Dan.Michael.Heggo@bibsent.no" ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/webdewey> ;
 .
