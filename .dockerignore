@@ -2,7 +2,6 @@ build
 vendor
 report
 components
-plugins/*
 composer.phar
 composer.lock
 tests/jena-fuseki*
