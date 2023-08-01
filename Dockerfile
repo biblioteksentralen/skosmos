@@ -48,7 +48,8 @@ RUN echo 'sendmail_path = "/usr/bin/msmtp -t"' >> /usr/local/etc/php/conf.d/mail
 COPY composer.json /var/www/html/
 RUN curl -sS https://getcomposer.org/installer | php --
 RUN mkdir -p /var/www/html/controller /var/www/html/model/sparql
-RUN php composer.phar install --no-interaction --no-dev --no-suggest --optimize-autoloader --profile
+RUN php composer.phar config --no-plugins allow-plugins.robloach/component-installer true \
+  && php composer.phar install --no-interaction --no-dev --no-suggest --optimize-autoloader --profile
 
 COPY docker-entrypoint.sh opcache.ini /docker/
 
