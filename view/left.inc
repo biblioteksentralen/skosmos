@@ -8,7 +8,7 @@
   </p>
   <p>
     OBS: Data er ikke oppdatert siden mai 2025 grunnet bytte av internsystemer i Biblioteksentralen.
-    Det er ikke endelig beslutte tom tjenesten skal videreføres som den er.
+    Det er ikke endelig besluttet om tjenesten skal videreføres som den er eller ikke.
   </p>
 
   {% elseif request.lang == 'nn' %}
