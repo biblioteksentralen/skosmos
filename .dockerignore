@@ -1,9 +1,7 @@
-config.ttl
 build
 vendor
 report
 components
-plugins/*
 composer.phar
 composer.lock
 node_modules
@@ -21,3 +19,7 @@ ansible.cfg
 docker-compose.yml
 Vagrantfile
 *.md
+tests
+cypress.config.js
+dockerfiles
+Dockerfile
