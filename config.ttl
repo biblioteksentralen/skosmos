@@ -171,6 +171,7 @@
     skosmos:showTopConcepts "true";
     skosmos:showStatistics "true" ;
     skosmos:alphabeticalListQualifier skos:notation ;
+    skosmos:sortByNotation "lexical" ;
     skosmos:searchByNotation "true";
     skosmos:shortName "WebDewey";
     skosmos:useModified "true";
