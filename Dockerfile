@@ -55,7 +55,14 @@ WORKDIR /var/www/html
 COPY --from=composer-installer /app/vendor /var/www/html/vendor
 COPY --from=npm-installer /app/node_modules /var/www/html/node_modules
 
-COPY . /var/www/html
+# Only production files (like the production stage in dockerfiles/Dockerfile.ubuntu)
+COPY bin /var/www/html/bin
+COPY config /var/www/html/config
+COPY custom-templates /var/www/html/custom-templates
+COPY plugins /var/www/html/plugins
+COPY resource /var/www/html/resource
+COPY src /var/www/html/src
+COPY .env .htaccess composer.json config.ttl favicon.ico swagger.json /var/www/html/
 
 ENTRYPOINT ["/docker/docker-entrypoint.sh"]
 
