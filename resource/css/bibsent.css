@@ -1,37 +1,9 @@
-#service-logo {
-	white-space: nowrap;
-}
-#statistics {
-    max-width: 100%;
-}
-.frontpage > .welcome-box {
-    width: 400px;
-}
-#counts {
-    max-width: 500px;
-}
-.voclist-right #vocabulary-list {
-    width: calc(100% - 425px) !important;
-}
+/* Biblioteksentralen customizations for Skosmos 3 */
 
-.topbar-white, .topbar-frontpage {
-    background: white;
+/* Welcome text on the landing page (custom-templates/landing-start) */
+.welcome-box {
+    max-width: 60rem;
 }
-
-/*
-html, body {
-    background: #fff;
-    height: 100%;
+.welcome-box h1 {
+    color: var(--landing-vocabulary-list-heading);
 }
-html {
-    overflow-y: scroll;
-}
-.topbar-white {
-    background-color: #d5dbde;
-}
-
-.main-container {
-    border-right: 1px solid #eaecef;
-    min-height: 100%;
-}
-*/

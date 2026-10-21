@@ -35,11 +35,11 @@
     skosmos:serviceName "Biblioteksentralens vokabulartjeneste" ;
     # customize the base element. Set this if the automatic base url detection doesn't work. For example setups behind a proxy.
     # skosmos:baseHref "http://fuseki_cache/8001/" ;
-    # interface languages available, and the corresponding system locales
+    # interface languages available, and the corresponding BCP47 locales
     skosmos:languages (
-        [ rdfs:label "nb" ; rdf:value "nb_NO.utf8" ]
-        [ rdfs:label "nn" ; rdf:value "nn_NO.utf8" ]
-        [ rdfs:label "en" ; rdf:value "en_GB.utf8" ]
+        [ rdfs:label "nb" ; rdf:value "nb-NO" ]
+        [ rdfs:label "nn" ; rdf:value "nn-NO" ]
+        [ rdfs:label "en" ; rdf:value "en-GB" ]
     ) ;
     # how many results (maximum) to load at a time on the search results page
     skosmos:searchResultsSize 20 ;
@@ -63,10 +63,12 @@
     skosmos:feedbackEnvelopeSender "" ;
     # whether to display the ui language selection as a dropdown (useful for cases where there are more than 3 languages)
     skosmos:uiLanguageDropdown true ;
+    # whether to use development build of Vue
+    skosmos:uiDevMode false ;
     # whether to enable the spam honey pot or not, enabled by default
-    skosmos:uiHoneypotEnabled true ;
+    skosmos:feedbackHoneypotEnabled true ;
     # default time a user must wait before submitting a form
-    skosmos:uiHoneypotTime 8 ;
+    skosmos:feedbackHoneypotTime 8 ;
     # plugins to activate for the whole installation (including all vocabularies)
     skosmos:globalPlugins ( "skosmos-widget-bibbikatalog" ) .
 
@@ -84,9 +86,7 @@
 #     skosmos:defaultLanguage "nb";
 #     skosmos:shortName "BS-NASJ";
 #     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
-#     skosmos:fullAlphabeticalIndex "true" ;
 #     skosmos:showTopConcepts "false";
-#     skosmos:showChangeList "true" ;
 #     skosmos:showStatistics "true" ;
 #     skosmos:marcSourceCode "bs-nasj" ;
 #     skosmos:useModified "true";
@@ -109,7 +109,6 @@
     skosmos:shortName "Bibbi";
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
-    skosmos:showChangeList "true" ;
     skosmos:showStatistics "true" ;
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
@@ -133,7 +132,6 @@
 #     skosmos:shortName "EX1";
 #     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
 #     skosmos:showTopConcepts "false";
-#     skosmos:showChangeList "true" ;
 #     skosmos:showStatistics "true" ;
 #     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
 #     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
@@ -154,7 +152,6 @@
 #     skosmos:shortName "EX2";
 #     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
 #     skosmos:showTopConcepts "true";
-#     skosmos:showChangeList "true" ;
 #     skosmos:showStatistics "true" ;
 #     # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
 #     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
@@ -172,9 +169,9 @@
     skosmos:language "nb";
     skosmos:defaultLanguage "nb";
     skosmos:showTopConcepts "true";
-    skosmos:showChangeList "true";
     skosmos:showStatistics "true" ;
     skosmos:alphabeticalListQualifier skos:notation ;
+    skosmos:sortByNotation "lexical" ;
     skosmos:searchByNotation "true";
     skosmos:shortName "WebDewey";
     skosmos:useModified "true";

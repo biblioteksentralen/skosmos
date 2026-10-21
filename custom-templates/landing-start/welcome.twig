@@ -1,0 +1,33 @@
+<div class="welcome-box px-3 py-4">
+  {% if request.lang == 'nn' %}
+  <h1 class="fs-3 fw-bold">Velkomen til vokabulartenesta</h1>
+  <p>
+    Her publiserer vi opne vokabular frå Biblioteksentralen og andre.
+    Tenesta har opne programmeringsgrensesnitt.
+  </p>
+  <p>
+    OBS: Data er ikkje oppdaterte sidan mai 2025 på grunn av byte av internsystem i Biblioteksentralen.
+    Det er ikkje endeleg avgjort om tenesta skal førast vidare slik ho er eller ikkje.
+  </p>
+  {% elseif request.lang == 'en' %}
+  <h1 class="fs-3 fw-bold">Welcome to the vocabulary service</h1>
+  <p>
+    Here we publish open vocabularies from Biblioteksentralen and others.
+    The service provides open APIs.
+  </p>
+  <p>
+    Note: The data has not been updated since May 2025 due to a change of internal systems at Biblioteksentralen.
+    It has not yet been decided whether the service will be continued in its current form.
+  </p>
+  {% else %}
+  <h1 class="fs-3 fw-bold">Velkommen til vokabulartjenesten</h1>
+  <p>
+    Her publiserer vi åpne vokabularer fra Biblioteksentralen og andre.
+    Tjenesten har åpne programmeringsgrensesnitt.
+  </p>
+  <p>
+    OBS: Data er ikke oppdatert siden mai 2025 grunnet bytte av internsystemer i Biblioteksentralen.
+    Det er ikke endelig besluttet om tjenesten skal videreføres som den er eller ikke.
+  </p>
+  {% endif %}
+</div>

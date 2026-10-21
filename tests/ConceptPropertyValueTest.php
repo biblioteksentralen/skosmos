@@ -2,180 +2,325 @@
 
 class ConceptPropertyValueTest extends PHPUnit\Framework\TestCase
 {
-  private $model;
-  private $concept;
-  private $vocab;
+    private $model;
+    private $concept;
+    private $vocab;
 
-  protected function setUp() : void
-  {
-    putenv("LANGUAGE=en_GB.utf8");
-    putenv("LC_ALL=en_GB.utf8");
-    setlocale(LC_ALL, 'en_GB.utf8');
-    bindtextdomain('skosmos', 'resource/translations');
-    bind_textdomain_codeset('skosmos', 'UTF-8');
-    textdomain('skosmos');
+    protected function setUp(): void
+    {
+        $this->model = new Model();
+        $this->vocab = $this->model->getVocabulary('test');
+        $this->concept = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta112', 'en');
+    }
 
-    $this->model = new Model(new GlobalConfig('/../tests/testconfig.ttl'));
-    $this->vocab = $this->model->getVocabulary('test');
-    $results = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta112', 'en');
-    $this->concept = reset($results);
-  }
+    /**
+     * @covers ConceptPropertyValue::__construct
+     */
+    public function testConstructor()
+    {
+        $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
+        $mockres->method('getUri')->willReturn('http://example.org/');
+        $propval = new ConceptPropertyValue($this->model, $this->vocab, $mockres, 'skosmos:testProp', 'en');
+        $this->assertInstanceOf('ConceptPropertyValue', $propval);
+    }
 
-  /**
-   * @covers ConceptPropertyValue::__construct
-   */
-  public function testConstructor() {
-    $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
-    $mockres->method('getUri')->willReturn('http://example.org/');
-    $propval = new ConceptPropertyValue($this->model, $this->vocab, $mockres, 'skosmos:testProp', 'en');
-    $this->assertInstanceOf('ConceptPropertyValue', $propval);
-  }
+    /**
+     * @covers ConceptPropertyValue::getLang
+     */
+    public function testGetLang()
+    {
+        $props = $this->concept->getProperties();
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals('en', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getLang());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getLabel
-   */
-  public function testGetLabel() {
-    $props = $this->concept->getProperties();
-    $propvals = $props['skos:narrower']->getValues();
-    $this->assertEquals('Crucian carp', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getLabel());
-  }
+    /**
+     * @covers ConceptPropertyValue::getSortKey
+     */
+    public function testGetSortKey()
+    {
+        $props = $this->concept->getProperties();
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals('crucian carp', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getSortKey());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getLabel
-   */
-  public function testGetLabelLiteral() {
-    $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
-    $labelmap = array(
-      array('en', null),
-      array(null, null)
-    );
-    $mockres->method('label')->will($this->returnValueMap($labelmap));
-    $litmap = array(
-      array('rdf:value', 'en', 'english lit'),
-      array('rdf:value', null, 'default lit')
-    );
-    $mockres->method('getLiteral')->will($this->returnValueMap($litmap));
-    $mockres->method('getUri')->will($this->returnValue('http://thisdoesntexistatalland.sefsf/2j2h4/'));
-    $mapping = new ConceptPropertyValue($this->model, $this->vocab, $mockres, null);
-    $this->assertEquals('english lit', $mapping->getLabel('en'));
-    $this->assertEquals('default lit', $mapping->getLabel());
-  }
+    /**
+     * @covers ConceptPropertyValue::getLabel
+     */
+    public function testGetLabel()
+    {
+        $props = $this->concept->getProperties();
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals('Crucian carp', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getLabel());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getType
-   */
-  public function testGetType() {
-    $props = $this->concept->getProperties();
-    $propvals = $props['skos:narrower']->getValues();
-    $this->assertEquals('skos:narrower', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getType());
-  }
+    /**
+     * @covers ConceptPropertyValue::getLabel
+     */
+    public function testGetLabelLiteral()
+    {
+        $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
+        $labelmap = array(
+          array('en', null),
+          array(null, null)
+        );
+        $mockres->method('label')->will($this->returnValueMap($labelmap));
+        $litmap = array(
+          array('rdf:value', 'en', 'english lit'),
+          array('rdf:value', null, 'default lit')
+        );
+        $mockres->method('getLiteral')->will($this->returnValueMap($litmap));
+        $mockres->method('getUri')->will($this->returnValue('http://thisdoesntexistatalland.sefsf/2j2h4/'));
+        $mapping = new ConceptPropertyValue($this->model, $this->vocab, $mockres, null);
+        $this->assertEquals('english lit', $mapping->getLabel('en'));
+        $this->assertEquals('default lit', $mapping->getLabel());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getUri
-   */
-  public function testGetUri() {
-    $props = $this->concept->getProperties();
-    $propvals = $props['skos:narrower']->getValues();
-    $this->assertEquals('http://www.skosmos.skos/test/ta121', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getUri());
-  }
+    /**
+     * @covers ConceptPropertyValue::getType
+     */
+    public function testGetType()
+    {
+        $props = $this->concept->getProperties();
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals('skos:narrower', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getType());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getVocab
-   */
-  public function testGetVocab() {
-    $props = $this->concept->getProperties();
-    $vocab = $this->model->getVocabulary('test');
-    $propvals = $props['skos:narrower']->getValues();
-    $this->assertEquals($vocab, $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getVocab());
-  }
+    /**
+     * @covers ConceptPropertyValue::getUri
+     */
+    public function testGetUri()
+    {
+        $props = $this->concept->getProperties();
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals('http://www.skosmos.skos/test/ta121', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getUri());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getVocabName
-   */
-  public function testGetVocabName() {
-    $props = $this->concept->getProperties();
-    $propvals = $props['skos:narrower']->getValues();
-    $this->assertEquals('Test short', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getVocabName());
-  }
+    /**
+     * @covers ConceptPropertyValue::getVocab
+     */
+    public function testGetVocab()
+    {
+        $props = $this->concept->getProperties();
+        $vocab = $this->model->getVocabulary('test');
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals($vocab, $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getVocab());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getNotation
-   */
-  public function testGetNotation() {
-    $results = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta121', 'en');
-    $concept = reset($results);
-    $props = $concept->getProperties();
-    $propvals = $props['skos:broader']->getValues();
-    $this->assertEquals(665, $propvals['665 Carp http://www.skosmos.skos/test/ta112']->getNotation());
-  }
+    /**
+     * @covers ConceptPropertyValue::getVocabName
+     */
+    public function testGetVocabName()
+    {
+        $props = $this->concept->getProperties();
+        $propvals = $props['skos:narrower']->getValues();
+        $this->assertEquals('Test short', $propvals['Crucian carp http://www.skosmos.skos/test/ta121']->getVocabName());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getNotation
-   */
-  public function testGetNotationWhenThereIsNone() {
-    $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
-    $mockres->method('getUri')->willReturn('http://example.org/');
-    $propval = new ConceptPropertyValue($this->model, $this->vocab, $mockres, 'en');
-    $this->assertEquals(null, $propval->getNotation());
-  }
+    /**
+     * @covers ConceptPropertyValue::getNotation
+     */
+    public function testGetNotation()
+    {
+        $concept = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta121', 'en');
+        $props = $concept->getProperties();
+        $propvals = $props['skos:broader']->getValues();
+        $this->assertEquals(665, $propvals['665 Carp http://www.skosmos.skos/test/ta112']->getNotation());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::__toString
-   */
-  public function testToStringWhenSortByNotationNotSet() {
-    $results = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta121', 'en');
-    $concept = reset($results);
-    $props = $concept->getProperties();
-    $propvals = $props['skos:broader']->getValues();
-    $this->assertEquals('Carp', (string)$propvals['665 Carp http://www.skosmos.skos/test/ta112']);
-  }
+    /**
+     * @covers ConceptPropertyValue::getNotation
+     */
+    public function testGetNotationWhenThereIsNone()
+    {
+        $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
+        $mockres->method('getUri')->willReturn('http://example.org/');
+        $propval = new ConceptPropertyValue($this->model, $this->vocab, $mockres, 'en');
+        $this->assertEquals(null, $propval->getNotation());
+    }
 
-  /**
-   * @covers ConceptPropertyValue::addSubMember
-   * @covers ConceptPropertyValue::sortSubMembers
-   * @covers ConceptPropertyValue::getSubMembers
-   */
-  public function testSubmemberSorting() {
-    $results = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta121', 'en');
-    $concept = reset($results);
-    $props = $concept->getProperties();
-    $propvals = $props['skos:broader']->getValues();
-    $prop = reset($propvals);
-    $val1 = $this->getMockBuilder('ConceptPropertyValue')->disableOriginalConstructor()->getMock();
-    $lit1 = $this->getMockBuilder('EasyRdf\\Literal')->disableOriginalConstructor()->getMock();
-    $lit1->method('getValue')->will($this->returnValue('elephant'));
-    $val1->method('getLabel')->will($this->returnValue($lit1));
-    $val2 = $this->getMockBuilder('ConceptPropertyValue')->disableOriginalConstructor()->getMock();
-    $lit2 = $this->getMockBuilder('EasyRdf\\Literal')->disableOriginalConstructor()->getMock();
-    $lit2->method('getValue')->will($this->returnValue('cat'));
-    $val2->method('getLabel')->will($this->returnValue($lit2));
-    $val3 = $this->getMockBuilder('ConceptPropertyValue')->disableOriginalConstructor()->getMock();
-    $lit3 = $this->getMockBuilder('EasyRdf\\Literal')->disableOriginalConstructor()->getMock();
-    $lit3->method('getValue')->will($this->returnValue('cheetah'));
-    $val3->method('getLabel')->will($this->returnValue($lit3));
-    $prop->addSubMember($val1);
-    $prop->addSubMember($val2);
-    $prop->addSubMember($val3);
-    $this->assertEquals(array('cat', 'cheetah', 'elephant'), array_keys($prop->getSubMembers()));
-  }
+    /**
+     * @covers ConceptPropertyValue::__toString
+     */
+    public function testToStringWhenSortByNotationNotSet()
+    {
+        $concept = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta121', 'en');
+        $props = $concept->getProperties();
+        $propvals = $props['skos:broader']->getValues();
+        $this->assertEquals('Carp', (string)$propvals['665 Carp http://www.skosmos.skos/test/ta112']);
+    }
 
-  /**
-   * @covers ConceptPropertyValue::getSubMembers
-   */
-  public function testGetSubMembersEmpty() {
-    $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
-    $mockres->method('getUri')->willReturn('http://example.org/');
-    $propval = new ConceptPropertyValue($this->model, $this->vocab, $mockres, 'en');
-    $this->assertEquals(null, $propval->getSubMembers());
-  }
+    /**
+     * @covers ConceptPropertyValue::addSubMember
+     * @covers ConceptPropertyValue::sortSubMembers
+     * @covers ConceptPropertyValue::getSubMembers
+     */
+    public function testSubmemberSorting()
+    {
+        $concept = $this->vocab->getConceptInfo('http://www.skosmos.skos/test/ta121', 'en');
+        $props = $concept->getProperties();
+        $propvals = $props['skos:broader']->getValues();
+        $prop = reset($propvals);
+        $val1 = $this->getMockBuilder('ConceptPropertyValue')->disableOriginalConstructor()->getMock();
+        $lit1 = $this->getMockBuilder('EasyRdf\\Literal')->disableOriginalConstructor()->getMock();
+        $lit1->method('getValue')->will($this->returnValue('elephant'));
+        $val1->method('getLabel')->will($this->returnValue($lit1));
+        $val2 = $this->getMockBuilder('ConceptPropertyValue')->disableOriginalConstructor()->getMock();
+        $lit2 = $this->getMockBuilder('EasyRdf\\Literal')->disableOriginalConstructor()->getMock();
+        $lit2->method('getValue')->will($this->returnValue('cat'));
+        $val2->method('getLabel')->will($this->returnValue($lit2));
+        $val3 = $this->getMockBuilder('ConceptPropertyValue')->disableOriginalConstructor()->getMock();
+        $lit3 = $this->getMockBuilder('EasyRdf\\Literal')->disableOriginalConstructor()->getMock();
+        $lit3->method('getValue')->will($this->returnValue('cheetah'));
+        $val3->method('getLabel')->will($this->returnValue($lit3));
+        $prop->addSubMember($val1);
+        $prop->addSubMember($val2);
+        $prop->addSubMember($val3);
+        $this->assertEquals(array('cat', 'cheetah', 'elephant'), array_keys($prop->getSubMembers()));
+    }
 
-  public function testGetReifiedPropertyValues() {
-    $vocab = $this->model->getVocabulary('xl');
-    $concept = $vocab->getConceptInfo('http://www.skosmos.skos/xl/c1', 'en')[0];
-    $props = $concept->getProperties();
-    $vals = $props['skos:definition']->getValues();
-    $val = reset($vals);
-    $reified_vals = $val->getReifiedPropertyValues();
-    $this->assertCount(2, $reified_vals);
-  }
+    /**
+     * @covers ConceptPropertyValue::getSubMembers
+     */
+    public function testGetSubMembersEmpty()
+    {
+        $mockres = $this->getMockBuilder('EasyRdf\\Resource')->disableOriginalConstructor()->getMock();
+        $mockres->method('getUri')->willReturn('http://example.org/');
+        $propval = new ConceptPropertyValue($this->model, $this->vocab, $mockres, 'en');
+        $this->assertEquals(null, $propval->getSubMembers());
+    }
+
+    public function testGetReifiedPropertyValues()
+    {
+        $vocab = $this->model->getVocabulary('xl');
+        $concept = $vocab->getConceptInfo('http://www.skosmos.skos/xl/c1', 'en');
+        $props = $concept->getProperties();
+        $vals = $props['skos:definition']->getValues();
+        $val = reset($vals);
+        $reified_vals = $val->getReifiedPropertyValues();
+        $this->assertCount(2, $reified_vals);
+        $this->assertArrayHasKey('Source', $reified_vals);
+        $this->assertEquals('https://en.wikipedia.org/wiki/Concept', $reified_vals['Source']->getLabel());
+        $this->assertArrayHasKey('Last modified', $reified_vals);
+        $this->assertEquals('13/04/2018, 10:29', $reified_vals['Last modified']->getLabel());
+    }
+
+    private function getAssertedConceptRdfListPropertyValues($uri, $count)
+    {
+        $vocab = $this->model->getVocabulary('test-rdf-list');
+        $concept = $vocab->getConceptInfo($uri, 'en');
+        $props = $concept->getProperties();
+
+        $propKey = 'http://www.skosmos.skos/hasRelatedConcept'; // NOSONAR - RDF URI, not a web request
+        $this->assertArrayHasKey($propKey, $props);
+        $values = $props[$propKey]->getValues();
+        $this->assertCount($count, $values);
+        return $values;
+    }
+
+    private function getAssertedConceptRdfListPropertyFirstValue($uri, $count)
+    {
+        $values = $this->getAssertedConceptRdfListPropertyValues($uri, $count);
+        
+        $firstValue = reset($values);
+        $this->assertNotNull($firstValue, 'List value should not be null');
+        $this->assertTrue($firstValue->isRdfList());
+        return $firstValue;
+    }
+
+    /**
+     * @covers ConceptPropertyValue::isRdfList
+     * @covers ConceptPropertyValue::getRdfListItems
+     */
+    public function testRdfListOrdered()
+    {
+        // Should have exactly one value (the RDF list)
+        $listValue = $this->getAssertedConceptRdfListPropertyFirstValue('http://www.skosmos.skos/test-rdf-list/sdlc-ordered', 1); // NOSONAR - RDF URI, not a web request
+
+        $listItems = $listValue->getRdfListItems();
+        $this->assertCount(6, $listItems);
+
+        // Check the order is preserved (SDLC phases)
+        $expectedOrder = ['Requirements Gathering', 'System Design', 'Implementation',
+                         'Testing', 'Deployment', 'Maintenance'];
+        foreach ($listItems as $index => $item) {
+            $this->assertEquals($expectedOrder[$index], $item->getLabel()->getValue());
+        }
+    }
+
+    /**
+     * @covers ConceptPropertyValue::isRdfList
+     */
+    public function testRdfListUnordered()
+    {
+        // Should have 17 individual values (not a list)
+        $values = $this->getAssertedConceptRdfListPropertyValues('http://www.skosmos.skos/test-rdf-list/languages-unordered', 17); // NOSONAR - RDF URI, not a web request
+        
+        // None of the values should be RDF lists
+        foreach ($values as $value) {
+            $this->assertFalse($value->isRdfList());
+        }
+    }
+
+    /**
+     * @covers ConceptPropertyValue::isRdfList
+     * @covers ConceptPropertyValue::getRdfListItems
+     */
+    public function testRdfListMixed()
+    {
+        // Should have 5 values: 4 individual items + 1 RDF list (containing 6 items)
+        $values = $this->getAssertedConceptRdfListPropertyValues('http://www.skosmos.skos/test-rdf-list/mixed', 5); // NOSONAR - RDF URI, not a web request
+        
+        $listCount = 0;
+        $regularCount = 0;
+        
+        foreach ($values as $value) {
+            if ($value->isRdfList()) {
+                $listCount++;
+                $listItems = $value->getRdfListItems();
+                $this->assertCount(6, $listItems);
+                // Verify the list contains SDLC phases
+                $this->assertEquals('Requirements Gathering', $listItems[0]->getLabel()->getValue());
+                $this->assertEquals('System Design', $listItems[1]->getLabel()->getValue());
+                $this->assertEquals('Maintenance', $listItems[5]->getLabel()->getValue());
+            } else {
+                $regularCount++;
+            }
+        }
+        
+        $this->assertEquals(1, $listCount);
+        $this->assertEquals(4, $regularCount);
+    }
+
+    /**
+     * @covers ConceptPropertyValue::isRdfListTruncated
+     */
+    public function testRdfListNotTruncated()
+    {
+        // Should have exactly one value (the RDF list, not truncated)
+        $listValue = $this->getAssertedConceptRdfListPropertyFirstValue('http://www.skosmos.skos/test-rdf-list/sdlc-ordered', 1); // NOSONAR - RDF URI, not a web request
+
+        $this->assertFalse($listValue->isRdfListTruncated());
+    }
+
+    /**
+     * @covers ConceptPropertyValue::isRdfListTruncated
+     * @covers ConceptPropertyValue::getRdfListItems
+     */
+    public function testRdfListTruncated()
+    {
+        // Should have exactly one value (the RDF list, truncated at 16 items (config limit))
+        $listValue = $this->getAssertedConceptRdfListPropertyFirstValue('http://www.skosmos.skos/test-rdf-list/languages-ordered', 1); // NOSONAR - RDF URI, not a web request
+
+        $listItems = $listValue->getRdfListItems();
+        $this->assertCount(16, $listItems);
+
+        // Should be marked as truncated since original has 17 items
+        $this->assertTrue($listValue->isRdfListTruncated());
+        
+        // Verify first and last items of truncated list
+        // Order: Python, Java, JavaScript, C, C#, ADA, Ruby, PHP, C++, Go, Rust, Obsective-C, TypeScript, Swift, R, Kotlin (truncated at 16)
+        $this->assertEquals('Python', $listItems[0]->getLabel()->getValue());
+        $this->assertEquals('Go', $listItems[9]->getLabel()->getValue());
+    }
 }

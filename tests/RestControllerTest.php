@@ -1,171 +1,601 @@
 <?php
 
-require_once('model/GlobalConfig.php');
-require_once('model/Model.php');
-require_once('model/Request.php');
-require_once('controller/RestController.php');
-
 class RestControllerTest extends \PHPUnit\Framework\TestCase
 {
-  /**
-   * @var Model
-   */
-  private $model;
-  /**
-   * @var RestController
-   */
-  private $controller;
-  protected function setUp() : void
-  {
-    putenv("LANGUAGE=en_GB.utf8");
-    putenv("LC_ALL=en_GB.utf8");
-    setlocale(LC_ALL, 'en_GB.utf8');
-    bindtextdomain('skosmos', 'resource/translations');
-    bind_textdomain_codeset('skosmos', 'UTF-8');
-    textdomain('skosmos');
+    /**
+     * @var Model
+     */
+    private $model;
+    /**
+     * @var RestController
+     */
+    private $controller;
+    protected function setUp(): void
+    {
+        $this->model = Mockery::mock(new Model());
+        $this->controller = new RestController($this->model);
+    }
 
-    $globalConfig = new GlobalConfig('/../tests/testconfig.ttl');
-    $this->model = Mockery::mock(new Model($globalConfig));
-    $this->controller = new RestController($this->model);
-  }
+    protected function tearDown(): void
+    {
+        ob_clean();
+    }
 
-  protected function tearDown() : void
-  {
-    ob_clean();
-  }
+    /**
+     * @covers RestController::data
+     */
+    public function testDataAsJson()
+    {
+        ob_start();
 
-  /**
-   * @covers RestController::data
-   */
-  public function testDataAsJson() {
-    $request = new Request($this->model);
-    $request->setQueryParam('format', 'application/json');
-    $request->setURI('http://www.skosmos.skos/test/ta117');
-    $request->setVocab("test");
-    $this->controller->data($request);
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/ta117');
+        $request->setVocab("test");
+        $this->controller->data($request);
 
-    $out = $this->getActualOutput();
+        $out = ob_get_clean();
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http://www.w3.org/2004/02/skos/core#","isothes":"http://purl.org/iso25964/skos-thes#","rdfs":"http://www.w3.org/2000/01/rdf-schema#","owl":"http://www.w3.org/2002/07/owl#","dct":"http://purl.org/dc/terms/","dc11":"http://purl.org/dc/elements/1.1/","uri":"@id","type":"@type","lang":"@language","value":"@value","graph":"@graph","label":"rdfs:label","prefLabel":"skos:prefLabel","altLabel":"skos:altLabel","hiddenLabel":"skos:hiddenLabel","broader":"skos:broader","narrower":"skos:narrower","related":"skos:related","inScheme":"skos:inScheme","exactMatch":"skos:exactMatch","closeMatch":"skos:closeMatch","broadMatch":"skos:broadMatch","narrowMatch":"skos:narrowMatch","relatedMatch":"skos:relatedMatch"},"graph":[{"uri":"http://www.skosmos.skos/test-meta/TestClass","type":"owl:Class","label":{"lang":"en","value":"Test class"}},{"uri":"http://www.skosmos.skos/test/conceptscheme","type":"skos:ConceptScheme","label":{"lang":"en","value":"Test conceptscheme"}},{"uri":"http://www.skosmos.skos/test/ta1","type":["http://www.skosmos.skos/test-meta/TestClass","skos:Concept"],"narrower":{"uri":"http://www.skosmos.skos/test/ta117"},"prefLabel":{"lang":"en","value":"Fish"}},{"uri":"http://www.skosmos.skos/test/ta115","type":["http://www.skosmos.skos/test-meta/TestClass","skos:Concept"],"prefLabel":{"lang":"en","value":"Eel"}},{"uri":"http://www.skosmos.skos/test/ta117","type":["http://www.skosmos.skos/test-meta/TestClass","skos:Concept"],"broader":{"uri":"http://www.skosmos.skos/test/ta1"},"inScheme":{"uri":"http://www.skosmos.skos/test/conceptscheme"},"prefLabel":{"lang":"en","value":"3D Bass"},"relatedMatch":{"uri":"http://www.skosmos.skos/test/ta115"}},{"uri":"skos:broader","label":{"lang":"en","value":"has broader"}},{"uri":"skos:prefLabel","label":{"lang":"en","value":"preferred label"}}]}', $out);
-  }
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "isothes":"http://purl.org/iso25964/skos-thes#",
+      "rdfs":"http://www.w3.org/2000/01/rdf-schema#",
+      "owl":"http://www.w3.org/2002/07/owl#",
+      "dct":"http://purl.org/dc/terms/",
+      "dc11":"http://purl.org/dc/elements/1.1/",
+      "uri":"@id",
+      "type":"@type",
+      "lang":"@language",
+      "value":"@value",
+      "graph":"@graph",
+      "label":"rdfs:label",
+      "prefLabel":"skos:prefLabel",
+      "altLabel":"skos:altLabel",
+      "hiddenLabel":"skos:hiddenLabel",
+      "broader":"skos:broader",
+      "narrower":"skos:narrower",
+      "related":"skos:related",
+      "inScheme":"skos:inScheme",
+      "exactMatch":"skos:exactMatch",
+      "closeMatch":"skos:closeMatch",
+      "broadMatch":"skos:broadMatch",
+      "narrowMatch":"skos:narrowMatch",
+      "relatedMatch":"skos:relatedMatch"
+   },
+   "graph":[
+      {
+         "uri":"http://www.skosmos.skos/test-meta/TestClass",
+         "type":"owl:Class",
+         "label":{
+            "lang":"en",
+            "value":"Test class"
+         }
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/conceptscheme",
+         "type":"skos:ConceptScheme",
+         "label":{
+            "lang":"en",
+            "value":"Test conceptscheme"
+         }
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta1",
+         "type":[
+            "http://www.skosmos.skos/test-meta/TestClass",
+            "skos:Concept"
+         ],
+         "narrower":{
+            "uri":"http://www.skosmos.skos/test/ta117"
+         },
+         "prefLabel":{
+            "lang":"en",
+            "value":"Fish"
+         }
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta115",
+         "type":[
+            "http://www.skosmos.skos/test-meta/TestClass",
+            "skos:Concept"
+         ],
+         "prefLabel":{
+            "lang":"en",
+            "value":"Eel"
+         }
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta117",
+         "type":[
+            "http://www.skosmos.skos/test-meta/TestClass",
+            "skos:Concept"
+         ],
+         "broader":{
+            "uri":"http://www.skosmos.skos/test/ta1"
+         },
+         "inScheme":{
+            "uri":"http://www.skosmos.skos/test/conceptscheme"
+         },
+         "prefLabel":{
+            "lang":"en",
+            "value":"3D Bass"
+         },
+         "relatedMatch":{
+            "uri":"http://www.skosmos.skos/test/ta115"
+         }
+      },
+      {
+         "uri":"skos:broader",
+         "label":{
+            "lang":"en",
+            "value":"has broader"
+         }
+      },
+      {
+         "uri":"skos:prefLabel",
+         "label":{
+            "lang":"en",
+            "value":"preferred label"
+         }
+      }
+   ]
+}
+EOD;
 
-  /**
-   * @covers RestController::search
-   */
-  public function testSearchJsonLd() {
-    $request = new Request($this->model);
-    $request->setQueryParam('format', 'application/json');
-    $request->setQueryParam('query', '*bass');
-    $this->controller->search($request);
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-    $out = $this->getActualOutput();
+    /**
+     * @covers RestController::search
+     */
+    public function testSearchJsonLd()
+    {
+        ob_start();
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","isothes":"http:\/\/purl.org\/iso25964\/skos-thes#","onki":"http:\/\/schema.onki.fi\/onki#","uri":"@id","type":"@type","results":{"@id":"onki:results","@container":"@list"},"prefLabel":"skos:prefLabel","altLabel":"skos:altLabel","hiddenLabel":"skos:hiddenLabel"},"uri":"","results":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta117","type":["skos:Concept","meta:TestClass"],"prefLabel":"3D Bass","lang":"en","vocab":"test"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta116","type":["skos:Concept","meta:TestClass"],"prefLabel":"Bass","lang":"en","vocab":"test"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta122","type":["skos:Concept","meta:TestClass"],"prefLabel":"Black sea bass","lang":"en","vocab":"test"}]}', $out);
-  }
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', '*bass');
+        $this->controller->search($request);
 
-  /**
-   * @covers RestController::search
-   */
-  public function testSearchJsonLdWithAdditionalFields() {
-    $request = new Request($this->model);
-    $request->setQueryParam('format', 'application/json');
-    $request->setQueryParam('query', '*bass');
-    $request->setQueryParam('fields', 'broader relatedMatch');
-    $this->controller->search($request);
+        $out = ob_get_clean();
 
-    $out = $this->getActualOutput();
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "isothes":"http://purl.org/iso25964/skos-thes#",
+      "onki":"http://schema.onki.fi/onki#",
+      "uri":"@id",
+      "type":"@type",
+      "results":{
+         "@id":"onki:results",
+         "@container":"@list"
+      },
+      "prefLabel":"skos:prefLabel",
+      "altLabel":"skos:altLabel",
+      "hiddenLabel":"skos:hiddenLabel"
+   },
+   "uri":"",
+   "results":[
+      {
+         "uri":"http://www.skosmos.skos/test/ta117",
+         "type":[
+            "skos:Concept",
+            "http://www.skosmos.skos/test-meta/TestClass"
+         ],
+         "prefLabel":"3D Bass",
+         "lang":"en",
+         "vocab":"test"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta116",
+         "type":[
+            "skos:Concept",
+            "http://www.skosmos.skos/test-meta/TestClass"
+         ],
+         "prefLabel":"Bass",
+         "lang":"en",
+         "vocab":"test"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta122",
+         "type":[
+            "skos:Concept",
+            "http://www.skosmos.skos/test-meta/TestClass"
+         ],
+         "prefLabel":"Black sea bass",
+         "lang":"en",
+         "vocab":"test"
+      }
+   ]
+}
+EOD;
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","isothes":"http:\/\/purl.org\/iso25964\/skos-thes#","onki":"http:\/\/schema.onki.fi\/onki#","uri":"@id","type":"@type","results":{"@id":"onki:results","@container":"@list"},"prefLabel":"skos:prefLabel","altLabel":"skos:altLabel","hiddenLabel":"skos:hiddenLabel","broader":"skos:broader","relatedMatch":"skos:relatedMatch"},"uri":"","results":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta117","type":["skos:Concept","meta:TestClass"],"broader":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta1"}],"relatedMatch":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta115"}],"prefLabel":"3D Bass","lang":"en","vocab":"test"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta116","type":["skos:Concept","meta:TestClass"],"broader":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta1"}],"prefLabel":"Bass","lang":"en","vocab":"test"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta122","type":["skos:Concept","meta:TestClass"],"broader":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta116"}],"prefLabel":"Black sea bass","lang":"en","vocab":"test"}]}', $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-  /**
-   * @covers RestController::indexLetters
-   */
-  public function testIndexLettersJsonLd() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
-    $this->controller->indexLetters($request);
+    /**
+     * @covers RestController::search
+     */
+    public function testSearchJsonLdWithAdditionalFields()
+    {
+        ob_start();
 
-    $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', '*bass');
+        $request->setQueryParam('fields', 'broader relatedMatch');
+        $this->controller->search($request);
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","uri":"@id","type":"@type","indexLetters":{"@id":"skosmos:indexLetters","@container":"@list","@language":"en"}},"uri":"","indexLetters":["B","C","E","F","M","T","!*","0-9"]}', $out);
-  }
+        $out = ob_get_clean();
 
-  /**
-   * @covers RestController::indexConcepts
-   */
-  public function testIndexConceptsJsonLd() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
-    $this->controller->indexConcepts("B", $request);
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "isothes":"http://purl.org/iso25964/skos-thes#",
+      "onki":"http://schema.onki.fi/onki#",
+      "uri":"@id",
+      "type":"@type",
+      "results":{
+         "@id":"onki:results",
+         "@container":"@list"
+      },
+      "prefLabel":"skos:prefLabel",
+      "altLabel":"skos:altLabel",
+      "hiddenLabel":"skos:hiddenLabel",
+      "broader":"skos:broader",
+      "relatedMatch":"skos:relatedMatch"
+   },
+   "uri":"",
+   "results":[
+      {
+         "uri":"http://www.skosmos.skos/test/ta117",
+         "type":[
+            "skos:Concept",
+            "http://www.skosmos.skos/test-meta/TestClass"
+         ],
+         "broader":[
+            {
+               "uri":"http://www.skosmos.skos/test/ta1"
+            }
+         ],
+         "relatedMatch":[
+            {
+               "uri":"http://www.skosmos.skos/test/ta115"
+            }
+         ],
+         "prefLabel":"3D Bass",
+         "lang":"en",
+         "vocab":"test"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta116",
+         "type":[
+            "skos:Concept",
+            "http://www.skosmos.skos/test-meta/TestClass"
+         ],
+         "broader":[
+            {
+               "uri":"http://www.skosmos.skos/test/ta1"
+            }
+         ],
+         "prefLabel":"Bass",
+         "lang":"en",
+         "vocab":"test"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta122",
+         "type":[
+            "skos:Concept",
+            "http://www.skosmos.skos/test-meta/TestClass"
+         ],
+         "broader":[
+            {
+               "uri":"http://www.skosmos.skos/test/ta116"
+            }
+         ],
+         "prefLabel":"Black sea bass",
+         "lang":"en",
+         "vocab":"test"
+      }
+   ]
+}
+EOD;
 
-    $out = $this->getActualOutput();
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","uri":"@id","type":"@type","indexConcepts":{"@id":"skosmos:indexConcepts","@container":"@list"}},"uri":"","indexConcepts":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta116","localname":"ta116","prefLabel":"Bass","lang":"en"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta122","localname":"ta122","prefLabel":"Black sea bass","lang":"en"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta114","localname":"ta114","prefLabel":"Buri","lang":"en"}]}', $out);
-  }
+    /**
+     * Data provider for testSearchWithZero test.
+     */
+    public static function provideSearchWithZeroData(): array
+    {
+        return [
+          ['0', true],
+          ['1', true],
+          ['-1', true],
+          ['skosmos', true],
+          ['', false],
+          [' ', false]
+        ];
+    }
 
-  /**
-   * @covers RestController::indexConcepts
-   */
-  public function testIndexConceptsJsonLdLimit() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
-    $request->setQueryParam('limit', '2');
-    $this->controller->indexConcepts("B", $request);
+    /**
+     * @covers RestController::search
+     * @dataProvider provideSearchWithZeroData
+     * @param $query string the search query
+     * @param $isSuccess bool whether the request must succeed or fail
+     */
+    public function testSearchWithZero(string $query, bool $isSuccess)
+    {
+        ob_start();
 
-    $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', $query);
+        $request->setQueryParam('fields', 'broader relatedMatch');
+        $this->controller->search($request);
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","uri":"@id","type":"@type","indexConcepts":{"@id":"skosmos:indexConcepts","@container":"@list"}},"uri":"","indexConcepts":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta116","localname":"ta116","prefLabel":"Bass","lang":"en"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta122","localname":"ta122","prefLabel":"Black sea bass","lang":"en"}]}', $out);
-  }
+        $out = ob_get_clean();
 
-  /**
-   * @covers RestController::indexConcepts
-   */
-  public function testIndexConceptsJsonLdOffset() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
-    $request->setQueryParam('offset', '1');
-    $this->controller->indexConcepts("B", $request);
+        if ($isSuccess) {
+            $this->assertStringNotContainsString("400 Bad Request", $out, "The REST search call returned an unexpected 400 bad request error!");
+        } else {
+            $this->assertStringContainsString("400 Bad Request", $out, "The REST search call DID NOT return an expected 400 bad request error!");
+        }
+    }
 
-    $out = $this->getActualOutput();
+    /**
+     * @covers RestController::indexLetters
+     */
+    public function testIndexLettersJsonLd()
+    {
+        ob_start();
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","uri":"@id","type":"@type","indexConcepts":{"@id":"skosmos:indexConcepts","@container":"@list"}},"uri":"","indexConcepts":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta122","localname":"ta122","prefLabel":"Black sea bass","lang":"en"},{"uri":"http:\/\/www.skosmos.skos\/test\/ta114","localname":"ta114","prefLabel":"Buri","lang":"en"}]}', $out);
-  }
+        $request = new Request($this->model);
+        $request->setVocab('test');
+        $request->setLang('en');
+        $this->controller->indexLetters($request);
 
-  /**
-   * @covers RestController::indexConcepts
-   */
-  public function testIndexConceptsJsonLdLimitOffset() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
-    $request->setQueryParam('limit', '1');
-    $request->setQueryParam('offset', '1');
-    $this->controller->indexConcepts("B", $request);
+        $out = ob_get_clean();
 
-    $out = $this->getActualOutput();
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "uri":"@id",
+      "type":"@type",
+      "indexLetters":{
+         "@id":"skosmos:indexLetters",
+         "@container":"@list",
+         "@language":"en"
+      }
+   },
+   "uri":"",
+   "indexLetters":[
+      "B",
+      "C",
+      "E",
+      "F",
+      "M",
+      "T",
+      "!*",
+      "0-9"
+   ]
+}
+EOD;
 
-    $this->assertJsonStringEqualsJsonString('{"@context":{"skos":"http:\/\/www.w3.org\/2004\/02\/skos\/core#","uri":"@id","type":"@type","indexConcepts":{"@id":"skosmos:indexConcepts","@container":"@list"}},"uri":"","indexConcepts":[{"uri":"http:\/\/www.skosmos.skos\/test\/ta122","localname":"ta122","prefLabel":"Black sea bass","lang":"en"}]}', $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-   /**
-   * @covers RestController::label
-   */
-  public function testLabelOnePrefOneAltLabel() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/test/ta112');
-      $request->setVocab('test');
-      $request->setLang('en');
+    /**
+     * @covers RestController::indexConcepts
+     */
+    public function testIndexConceptsJsonLd()
+    {
+        ob_start();
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setVocab('test');
+        $request->setLang('en');
+        $this->controller->indexConcepts("B", $request);
 
-      $expected = <<<EOD
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "uri":"@id",
+      "type":"@type",
+      "indexConcepts":{
+         "@id":"skosmos:indexConcepts",
+         "@container":"@list"
+      }
+   },
+   "uri":"",
+   "indexConcepts":[
+      {
+         "uri":"http://www.skosmos.skos/test/ta116",
+         "localname":"ta116",
+         "prefLabel":"Bass",
+         "lang":"en"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta122",
+         "localname":"ta122",
+         "prefLabel":"Black sea bass",
+         "lang":"en"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta114",
+         "localname":"ta114",
+         "prefLabel":"Buri",
+         "lang":"en"
+      }
+   ]
+}
+EOD;
+
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
+
+    /**
+     * @covers RestController::indexConcepts
+     */
+    public function testIndexConceptsJsonLdLimit()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setVocab('test');
+        $request->setLang('en');
+        $request->setQueryParam('limit', '2');
+        $this->controller->indexConcepts("B", $request);
+
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "uri":"@id",
+      "type":"@type",
+      "indexConcepts":{
+         "@id":"skosmos:indexConcepts",
+         "@container":"@list"
+      }
+   },
+   "uri":"",
+   "indexConcepts":[
+      {
+         "uri":"http://www.skosmos.skos/test/ta116",
+         "localname":"ta116",
+         "prefLabel":"Bass",
+         "lang":"en"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta122",
+         "localname":"ta122",
+         "prefLabel":"Black sea bass",
+         "lang":"en"
+      }
+   ]
+}
+EOD;
+
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
+
+    /**
+     * @covers RestController::indexConcepts
+     */
+    public function testIndexConceptsJsonLdOffset()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setVocab('test');
+        $request->setLang('en');
+        $request->setQueryParam('offset', '1');
+        $this->controller->indexConcepts("B", $request);
+
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "uri":"@id",
+      "type":"@type",
+      "indexConcepts":{
+         "@id":"skosmos:indexConcepts",
+         "@container":"@list"
+      }
+   },
+   "uri":"",
+   "indexConcepts":[
+      {
+         "uri":"http://www.skosmos.skos/test/ta122",
+         "localname":"ta122",
+         "prefLabel":"Black sea bass",
+         "lang":"en"
+      },
+      {
+         "uri":"http://www.skosmos.skos/test/ta114",
+         "localname":"ta114",
+         "prefLabel":"Buri",
+         "lang":"en"
+      }
+   ]
+}
+EOD;
+
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
+
+    /**
+     * @covers RestController::indexConcepts
+     */
+    public function testIndexConceptsJsonLdLimitOffset()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setVocab('test');
+        $request->setLang('en');
+        $request->setQueryParam('limit', '1');
+        $request->setQueryParam('offset', '1');
+        $this->controller->indexConcepts("B", $request);
+
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
+{
+   "@context":{
+      "skos":"http://www.w3.org/2004/02/skos/core#",
+      "uri":"@id",
+      "type":"@type",
+      "indexConcepts":{
+         "@id":"skosmos:indexConcepts",
+         "@container":"@list"
+      }
+   },
+   "uri":"",
+   "indexConcepts":[
+      {
+         "uri":"http://www.skosmos.skos/test/ta122",
+         "localname":"ta122",
+         "prefLabel":"Black sea bass",
+         "lang":"en"
+      }
+   ]
+}
+EOD;
+
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
+
+     /**
+     * @covers RestController::label
+     */
+    public function testLabelOnePrefOneAltLabel()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/ta112');
+        $request->setVocab('test');
+        $request->setLang('en');
+
+        $this->controller->label($request);
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
  {"@context": {
          "skos": "http://www.w3.org/2004/02/skos/core#",
          "uri": "@id",
@@ -182,22 +612,25 @@ class RestControllerTest extends \PHPUnit\Framework\TestCase
      ]
  }
 EOD;
-      $this->assertJsonStringEqualsJsonString($expected, $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-   /**
-   * @covers RestController::label
-   */
-  public function testLabelGlobal() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/test/ta112');
-      $request->setLang('en');
+     /**
+     * @covers RestController::label
+     */
+    public function testLabelGlobal()
+    {
+        ob_start();
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/ta112');
+        $request->setLang('en');
 
-      $expected = <<<EOD
+        $this->controller->label($request);
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
  {"@context": {
          "skos": "http://www.w3.org/2004/02/skos/core#",
          "uri": "@id",
@@ -214,39 +647,45 @@ EOD;
      ]
  }
 EOD;
-      $this->assertJsonStringEqualsJsonString($expected, $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-   /**
-   * @covers RestController::label
-   */
-  public function testLabelGlobalNonexistentVocab() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/nonexistent/vocab');
-      $request->setLang('en');
+     /**
+     * @covers RestController::label
+     */
+    public function testLabelGlobalNonexistentVocab()
+    {
+        ob_start();
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/nonexistent/vocab');
+        $request->setLang('en');
 
-      $expected = "404 Not Found : Could not find concept <http://www.skosmos.skos/nonexistent/vocab>";
-      $this->assertEquals($expected, $out);
-  }
+        $this->controller->label($request);
+        $out = ob_get_clean();
 
-  /**
-   * @covers RestController::label
-   */
-  public function testLabelOnePrefOneHiddenLabel() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/test/ta112');
-      $request->setVocab('test');
-      $request->setLang('fi');
+        $expected = "404 Not Found : Could not find concept <http://www.skosmos.skos/nonexistent/vocab>";
+        $this->assertEquals($expected, $out);
+    }
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+    /**
+     * @covers RestController::label
+     */
+    public function testLabelOnePrefOneHiddenLabel()
+    {
+        ob_start();
 
-      $expected = <<<EOD
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/ta112');
+        $request->setVocab('test');
+        $request->setLang('fi');
+
+        $this->controller->label($request);
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
  {"@context": {
          "skos": "http://www.w3.org/2004/02/skos/core#",
          "uri": "@id",
@@ -263,23 +702,26 @@ EOD;
      ]
  }
 EOD;
-      $this->assertJsonStringEqualsJsonString($expected, $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-  /**
-   * @covers RestController::label
-   */
-  public function testLabelOnePrefLabel() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/test/ta111');
-      $request->setVocab('test');
-      $request->setLang('en');
+    /**
+     * @covers RestController::label
+     */
+    public function testLabelOnePrefLabel()
+    {
+        ob_start();
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/ta111');
+        $request->setVocab('test');
+        $request->setLang('en');
 
-      $expected = <<<EOD
+        $this->controller->label($request);
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
  {"@context": {
          "skos": "http://www.w3.org/2004/02/skos/core#",
          "uri": "@id",
@@ -293,23 +735,26 @@ EOD;
     "prefLabel": "Tuna"
  }
 EOD;
-      $this->assertJsonStringEqualsJsonString($expected, $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-  /**
-   * @covers RestController::label
-   */
-  public function testLabelNoPrefLabel() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/test/ta111');
-      $request->setVocab('test');
-      $request->setLang('sv');
+    /**
+     * @covers RestController::label
+     */
+    public function testLabelNoPrefLabel()
+    {
+        ob_start();
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/ta111');
+        $request->setVocab('test');
+        $request->setLang('sv');
 
-      $expected = <<<EOD
+        $this->controller->label($request);
+        $out = ob_get_clean();
+
+        $expected = <<<EOD
  {"@context": {
          "skos": "http://www.w3.org/2004/02/skos/core#",
          "uri": "@id",
@@ -322,40 +767,48 @@ EOD;
     "uri": "http://www.skosmos.skos/test/ta111"
  }
 EOD;
-      $this->assertJsonStringEqualsJsonString($expected, $out);
-  }
+        $this->assertJsonStringEqualsJsonString($expected, $out);
+    }
 
-  /**
-   * @covers RestController::label
-   */
-  public function testLabelNoConcept() {
-      $request = new Request($this->model);
-      $request->setQueryParam('format', 'application/json');
-      $request->setURI('http://www.skosmos.skos/test/nonexistent');
-      $request->setVocab('test');
-      $request->setLang('en');
+    /**
+     * @covers RestController::label
+     */
+    public function testLabelNoConcept()
+    {
+        ob_start();
 
-      $this->controller->label($request);
-      $out = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test/nonexistent');
+        $request->setVocab('test');
+        $request->setLang('en');
 
-      $expected = "404 Not Found : Could not find concept <http://www.skosmos.skos/test/nonexistent>";
-      $this->assertEquals($expected, $out);
-  }
+        $this->controller->label($request);
+        $out = ob_get_clean();
 
-  /**
-   * @covers RestController::newConcepts
-   */
-  public function testNewConcepts() {
-    $request = new Request($this->model);
-    $request->setVocab('changes');
-    $request->setLang('en');
-    $request->setContentLang('en');
-    $request->setQueryParam('offset', '0');
+        $expected = "404 Not Found : Could not find concept <http://www.skosmos.skos/test/nonexistent>";
+        $this->assertEquals($expected, $out);
+    }
 
-    $this->controller->newConcepts($request);
-    $changeList = $this->getActualOutput();
+    /**
+     * @covers RestController::newConcepts
+     */
+    public function testNewConcepts()
+    {
+        ob_start();
 
-    $expected = <<<EOD
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/changes');
+        $request->setVocab('changes');
+        $request->setLang('en');
+        $request->setContentLang('en');
+        $request->setQueryParam('offset', '0');
+
+        $this->controller->newConcepts($request);
+        $changeList = ob_get_clean();
+
+        $expected = <<<EOD
  {"@context": {
          "skos": "http://www.w3.org/2004/02/skos/core#",
          "uri": "@id",
@@ -367,9 +820,16 @@ EOD;
      },
     "changeList": [
               { 
+                  "uri": "http://www.skosmos.skos/changes/d5",
+                  "prefLabel": "No replacement",
+                  "date": "2021-02-04T12:46:33+0000"
+              },
+              {
                   "uri": "http://www.skosmos.skos/changes/d4",
                   "prefLabel": "Fourth date",
-                  "date": "2011-12-12T09:26:39+0000"
+                  "date": "2021-01-03T12:46:33+0000",
+                  "replacedBy": "http://www.skosmos.skos/changes/d3",
+                  "replacingLabel": "Hurr Durr"
               },
               {
                   "uri": "http://www.skosmos.skos/changes/d3",
@@ -389,24 +849,29 @@ EOD;
       ]
  }
 EOD;
-    $this->assertJsonStringEqualsJsonString($changeList, $expected);
+        $this->assertJsonStringEqualsJsonString($changeList, $expected);
 
-  }
+    }
 
-    /**
-   * @covers RestController::modifiedConcepts
-   */
-  public function testModifiedConcepts() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
-    $request->setContentLang('en');
-    $request->setQueryParam('offset', '0');
+      /**
+     * @covers RestController::modifiedConcepts
+     */
+    public function testModifiedConcepts()
+    {
+        ob_start();
 
-    $this->controller->modifiedConcepts($request);
-    $changeList = $this->getActualOutput();
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/test');
+        $request->setVocab('test');
+        $request->setLang('en');
+        $request->setContentLang('en');
+        $request->setQueryParam('offset', '0');
 
-    $expected = <<<EOD
+        $this->controller->modifiedConcepts($request);
+        $changeList = ob_get_clean();
+
+        $expected = <<<EOD
 {"@context": {
         "skos": "http://www.w3.org/2004/02/skos/core#",
         "uri": "@id",
@@ -419,21 +884,68 @@ EOD;
    "changeList": [ { "uri":"http://www.skosmos.skos/test/ta123", "prefLabel":"multiple broaders", "date":"2014-10-01T16:29:03+0000" } ]
 }
 EOD;
-    $this->assertJsonStringEqualsJsonString($changeList, $expected);
+        $this->assertJsonStringEqualsJsonString($changeList, $expected);
 
- }
+    }
 
-  /**
-   * @covers RestController::vocabularyStatistics
-   */
-  public function testVocabularyStatistics() {
-    $request = new Request($this->model);
-    $request->setVocab('test');
-    $request->setLang('en');
+ /**
+     * @covers RestController::modifiedConcepts
+     * @covers RestController::changedConcepts
+     */
+    public function testDeprecatedChanges()
+    {
+        ob_start();
 
-    $this->controller->vocabularyStatistics($request);
-    $statistics = $this->getActualOutput();
-    $expected = <<<EOD
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setURI('http://www.skosmos.skos/changes');
+        $request->setVocab('changes');
+        $request->setLang('en');
+        $request->setContentLang('en');
+        $request->setQueryParam('offset', '0');
+
+        $this->controller->modifiedConcepts($request);
+        $changeList = ob_get_clean();
+
+        $expected = <<<EOD
+{"@context": {
+        "skos": "http://www.w3.org/2004/02/skos/core#",
+        "uri": "@id",
+        "type": "@type",
+        "@language": "en",
+        "prefLabel": "skos:prefLabel",
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "date": { "@id":"http://purl.org/dc/terms/date","@type":"http://www.w3.org/2001/XMLSchema#dateTime" }
+    },
+    "changeList": [
+      { "date": "2021-02-04T12:46:33+0000", "prefLabel": "No replacement", "uri": "http://www.skosmos.skos/changes/d5" },
+      { "date": "2021-01-03T12:46:30+0000", "prefLabel": "A date", "uri": "http://www.skosmos.skos/changes/d1" },
+      { "date": "2021-01-03T12:46:33+0000", "prefLabel": "Fourth date", "replacedBy": "http://www.skosmos.skos/changes/d3", "replacingLabel": "Hurr Durr", "uri": "http://www.skosmos.skos/changes/d4" },
+      { "date": "2021-01-03T12:46:32+0000", "prefLabel": "Hurr Durr", "uri": "http://www.skosmos.skos/changes/d3" },
+      { "date": "2021-01-03T12:46:31+0000", "prefLabel": "Second date", "uri": "http://www.skosmos.skos/changes/d2" }
+    ]
+}
+EOD;
+        $this->assertJsonStringEqualsJsonString($changeList, $expected);
+    }
+
+    /**
+     * @covers RestController::vocabularyStatistics
+     */
+    public function testVocabularyStatistics()
+    {
+        $skosmosBaseHref = getenv('SKOSMOS_BASE_HREF');
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setVocab('test');
+        $request->setLang('en');
+
+        $this->controller->vocabularyStatistics($request);
+        $statistics = ob_get_clean();
+
+        $expected = <<<EOD
 {
   "@context": {
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
@@ -454,7 +966,7 @@ EOD;
     },
     "count": "void:entities",
     "@language": "en",
-    "@base": "http://tests.localhost/Skosmos/rest/v1/test/"
+    "@base": "{$skosmosBaseHref}rest/v1/test/"
   },
   "uri": "",
   "id": "test",
@@ -475,6 +987,6 @@ EOD;
   ]
 }
 EOD;
-    $this->assertJsonStringEqualsJsonString($statistics, $expected);
-  }
+        $this->assertJsonStringEqualsJsonString($statistics, $expected);
+    }
 }

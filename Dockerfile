@@ -1,60 +1,61 @@
-FROM php:7.4-apache
+ARG PHP_VERSION=8.3
+ARG COMPOSER_VERSION=2.9
+ARG NODE_VERSION=24
 
-ARG COMPOSER_AUTH
+# Stage 1: Composer dependencies
+FROM composer:${COMPOSER_VERSION} AS composer-installer
+
+WORKDIR /app
+COPY composer.json /app/
+COPY src /app/src
+RUN composer install \
+      --no-interaction \
+      --no-dev \
+      --optimize-autoloader \
+      --ignore-platform-req=ext-intl \
+      --ignore-platform-req=ext-xsl \
+      --ignore-platform-req=php
+
+# Stage 2: Node dependencies (Vue, Bootstrap, Font Awesome etc. are served from node_modules)
+FROM node:${NODE_VERSION}-alpine AS npm-installer
+
+WORKDIR /app
+COPY package.json /app/
+RUN npm install --ignore-scripts --omit=dev
+
+# Stage 3: Runtime
+FROM php:${PHP_VERSION}-apache
 
 RUN apt-get update \
-    && \
-        apt-get -y install \
-            locales \
-            libicu-dev \
-            libxslt-dev \
-            zip \
-            unzip \
-            libzip-dev \
-            zlib1g-dev \
-            git \
-            msmtp \
-    && \
-        for locale in en_GB en_US fi_FI fr_FR sv_SE nb_NO nn_NO; do \
-            echo "${locale}.UTF-8 UTF-8" >> /etc/locale.gen ; \
-        done \
-    && \
-        locale-gen \
+    && apt-get -y install --no-install-recommends \
+        libicu-dev \
+        libxslt-dev \
+        msmtp \
     && rm -rf /var/lib/apt/lists/*
 
-RUN a2enmod rewrite
-
 RUN docker-php-ext-configure opcache --enable-opcache \
-    && \
-        docker-php-ext-install \
-            opcache \
-            gettext \
-            intl \
-            xsl \
-            zip
+    && docker-php-ext-install \
+        opcache \
+        intl \
+        xsl
 
-# Enable modproxy for the id service
-RUN ln -s /etc/apache2/mods-available/proxy.load /etc/apache2/mods-enabled/proxy.load \
-    && ln -s /etc/apache2/mods-available/proxy_http.load /etc/apache2/mods-enabled/proxy_http.load \
-    && ln -s /etc/apache2/mods-available/ssl.load /etc/apache2/mods-enabled/ssl.load
+# mod_rewrite for Skosmos, mod_proxy for the id service
+RUN a2enmod rewrite expires proxy proxy_http ssl
 
 # Overwrite default Apache vhost config
-COPY 000-default.conf /etc/apache2/sites-available/
+COPY docker/000-default.conf /etc/apache2/sites-available/
 
 # Configure PHP to use mSMTP
 RUN echo 'sendmail_path = "/usr/bin/msmtp -t"' >> /usr/local/etc/php/conf.d/mail.ini
 
-# Composer deps
-COPY composer.json /var/www/html/
-RUN curl -sS https://getcomposer.org/installer | php --
-RUN mkdir -p /var/www/html/controller /var/www/html/model/sparql
-RUN php composer.phar config --no-plugins allow-plugins.robloach/component-installer true \
-  && php composer.phar install --no-interaction --no-dev --no-suggest --optimize-autoloader --profile
+COPY docker/docker-entrypoint.sh docker/opcache.ini /docker/
 
-COPY docker-entrypoint.sh opcache.ini /docker/
+WORKDIR /var/www/html
+
+COPY --from=composer-installer /app/vendor /var/www/html/vendor
+COPY --from=npm-installer /app/node_modules /var/www/html/node_modules
 
 COPY . /var/www/html
-RUN php composer.phar dump-autoload --optimize
 
 ENTRYPOINT ["/docker/docker-entrypoint.sh"]
 

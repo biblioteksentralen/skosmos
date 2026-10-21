@@ -1,10 +1,9 @@
 <?php
 
-use \PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class Http304Test extends TestCase
 {
-
     /**
      * @var \Mockery\Mock|Model
      */
@@ -34,13 +33,7 @@ class Http304Test extends TestCase
      */
     public function initObjects(string $vocabularyName)
     {
-        putenv("LANGUAGE=en_GB.utf8");
-        putenv("LC_ALL=en_GB.utf8");
-        setlocale(LC_ALL, 'en_GB.utf8');
-        bindtextdomain('skosmos', 'resource/translations');
-        bind_textdomain_codeset('skosmos', 'UTF-8');
-        textdomain('skosmos');
-        $this->model = Mockery::mock(new Model(new GlobalConfig('/../tests/testconfig.ttl')))->makePartial();
+        $this->model = Mockery::mock(new Model())->makePartial();
         $this->vocab = Mockery::mock($this->model->getVocabulary($vocabularyName))->makePartial();
         $this->controller = Mockery::mock('WebController')
             ->shouldAllowMockingProtectedMethods()
@@ -56,7 +49,7 @@ class Http304Test extends TestCase
         $mockedTemplate = Mockery::mock();
         $mockedTemplate->shouldReceive("render")->andReturn("rendered");
         $this->twig->allows([
-            "loadTemplate" => $mockedTemplate
+            "load" => $mockedTemplate
         ]);
         $this->controller->twig = $this->twig;
     }
@@ -76,21 +69,22 @@ class Http304Test extends TestCase
         $this->request
             ->shouldReceive("getURI")
             ->andReturn("");
+        $this->request
+            ->shouldReceive("getVocabid")
+            ->andReturn($this->vocab->getId());
         $this->vocab
             ->shouldReceive("getConceptURI")
             ->andReturn("");
 
-        $concepts = [];
         $concept = Mockery::mock("Concept")->makePartial();
         $concept->allows([
             "getType" => ["skos:Concept"]
         ]);
         $concept->shouldReceive("getVocab")
             ->andReturn($this->vocab);
-        $concepts[] = $concept;
         $this->vocab
             ->shouldReceive("getConceptInfo")
-            ->andReturn($concepts);
+            ->andReturn($concept);
         $this->vocab
             ->shouldReceive("getBreadCrumbs")
             ->andReturn([
@@ -122,21 +116,22 @@ class Http304Test extends TestCase
         $this->request
             ->shouldReceive("getURI")
             ->andReturn("");
+        $this->request
+            ->shouldReceive("getVocabid")
+            ->andReturn($this->vocab->getId());
         $this->vocab
             ->shouldReceive("getConceptURI")
             ->andReturn("");
 
-        $concepts = [];
         $concept = Mockery::mock("Concept")->makePartial();
         $concept->allows([
             "getType" => ["skos:Concept"]
         ]);
         $concept->shouldReceive("getVocab")
             ->andReturn($this->vocab);
-        $concepts[] = $concept;
         $this->vocab
             ->shouldReceive("getConceptInfo")
-            ->andReturn($concepts);
+            ->andReturn($concept);
         $this->vocab
             ->shouldReceive("getBreadCrumbs")
             ->andReturn([
@@ -182,17 +177,15 @@ class Http304Test extends TestCase
             ->shouldReceive("getConceptURI")
             ->andReturn("");
 
-        $concepts = [];
         $concept = Mockery::mock("Concept")->makePartial();
         $concept->allows([
             "getType" => ["skos:Concept"]
         ]);
         $concept->shouldReceive("getVocab")
             ->andReturn($this->vocab);
-        $concepts[] = $concept;
         $this->vocab
             ->shouldReceive("getConceptInfo")
-            ->andReturn($concepts);
+            ->andReturn($concept);
         $this->vocab
             ->shouldReceive("getBreadCrumbs")
             ->andReturn([
@@ -230,7 +223,7 @@ class Http304Test extends TestCase
         $this->assertEquals("", $content);
     }
 
-    public function tearDown() : void
+    public function tearDown(): void
     {
         parent::tearDown();
         \Mockery::close();

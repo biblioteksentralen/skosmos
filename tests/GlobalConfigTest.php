@@ -10,13 +10,16 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
     private $config;
     /** @var GlobalConfig */
     private $configWithDefaults;
+    /** @var GlobalConfig */
+    private $configWithBaseHref;
 
-    protected function setUp() : void
+    protected function setUp(): void
     {
-        $this->config = new GlobalConfig('/../tests/testconfig.ttl');
+        $this->config = (new Model())->getConfig();
         $this->assertNotNull($this->config->getCache());
         $this->assertNotNull($this->config->getGraph());
-        $this->configWithDefaults = new GlobalConfig('/../tests/testconfig-fordefaults.ttl');
+        $this->configWithDefaults = (new Model('../../tests/testconfig-fordefaults.ttl'))->getConfig();
+        $this->configWithBaseHref = (new Model('../../tests/testconfig-basehref.ttl'))->getConfig();
     }
 
     // --- tests for values that are overriding default values
@@ -43,7 +46,7 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
 
     public function testGetHttpTimeout()
     {
-        $this->assertEquals(2, $this->config->getHttpTimeout());
+        $this->assertEquals(20, $this->config->getHttpTimeout());
     }
 
     public function testGetServiceName()
@@ -51,14 +54,59 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
         $this->assertEquals("Skosmos being tested", $this->config->getServiceName());
     }
 
+    public function testGetServiceNameLongEn()
+    {
+        $this->assertEquals("Skosmos being tested, long title", $this->config->getServiceNameLong('en'));
+    }
+
+    public function testGetServiceNameLongNoLanguageFallback()
+    {
+        $this->assertEquals("Skosmos-long", $this->config->getServiceNameLong('fr'));
+    }
+
+    public function testGetServiceNameLongNotSetFallback()
+    {
+        $this->assertEquals("Skosmos", $this->configWithDefaults->getServiceNameLong('en'));
+    }
+
+    public function testGetServiceDescription()
+    {
+        $this->assertEquals("Description of Skosmos being tested", $this->config->getServiceDescription('en'));
+    }
+
+    public function testGetServiceDescriptionNotInLanguage()
+    {
+        $this->assertNull($this->config->getServiceDescription('fr'));
+    }
+
+    public function testGetFeedbackDescription()
+    {
+        $this->assertEquals("Feedback page for Skosmos being tested", $this->config->getFeedbackDescription('en'));
+    }
+
+    public function testGetFeedbackDescriptionNotInLanguage()
+    {
+        $this->assertNull($this->config->getFeedbackDescription('fr'));
+    }
+
+    public function testGetAboutDescription()
+    {
+        $this->assertEquals("About page for Skosmos being tested", $this->config->getAboutDescription('en'));
+    }
+
+    public function testGetAboutDescriptionNotInLanguage()
+    {
+        $this->assertNull($this->config->getAboutDescription('fr'));
+    }
+
     public function testGetBaseHref()
     {
-        $this->assertEquals("http://tests.localhost/Skosmos/", $this->config->getBaseHref());
+        $this->assertEquals(getenv('SKOSMOS_BASE_HREF'), $this->configWithBaseHref->getBaseHref());
     }
 
     public function testGetLanguages()
     {
-        $this->assertEquals(array('en' => 'en_GB.utf8'), $this->config->getLanguages());
+        $this->assertEquals(array('en' => 'en-GB', 'fi' => 'fi-FI', 'fr' => 'fr-FR', 'sv' => 'sv-SE'), $this->config->getLanguages());
     }
 
     public function testGetSearchResultsSize()
@@ -116,6 +164,11 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
         $this->assertEquals(true, $this->config->getUiLanguageDropdown());
     }
 
+    public function testGetUiDevMode()
+    {
+        $this->assertEquals(true, $this->config->getUiDevMode());
+    }
+
     public function testGetHoneypotEnabled()
     {
         $this->assertEquals(false, $this->config->getHoneypotEnabled());
@@ -135,23 +188,25 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
 
     public function testInitializeConfigWithoutGraph()
     {
-        $this->expectOutputString('Error: config.ttl must have exactly one skosmos:Configuration');
-        $conf = new GlobalConfig('/../tests/testconfig-nograph.ttl');
-        $this->assertNotNull($conf);
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('config.ttl must have exactly one skosmos:Configuration');
+        $model = new Model('../../tests/testconfig-nograph.ttl');
+        $this->assertNotNull($model);
     }
 
-    public function testInexistentFile()
+    public function testNonexistentFile()
     {
-        $this->expectOutputString('Error: config.ttl file is missing, please provide one.');
-        $conf = new GlobalConfig('/../tests/testconfig-idonotexist.ttl');
-        $this->assertNotNull($conf);
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage("Config file '../../tests/testconfig-idonotexist.ttl' is missing, please provide one.");
+        $model = new Model('../../tests/testconfig-idonotexist.ttl');
+        $this->assertNotNull($model);
     }
 
     // --- tests for some default values
 
     public function testsGetDefaultLanguages()
     {
-        $this->assertEquals(['en' => 'en_GB.utf8'], $this->configWithDefaults->getLanguages());
+        $this->assertEquals(['en' => 'en-GB'], $this->configWithDefaults->getLanguages());
     }
 
     public function testGetDefaultHttpTimeout()
@@ -173,5 +228,15 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
     {
         $this->assertEquals("Skosmos", $this->configWithDefaults->getServiceName());
     }
+    
+    // --- tests from env config path
+    
+    public function testsGetDefaultConfigPath()
+    {
+        if (str_starts_with(getenv('SKOSMOS_CONFIG_NAME'), '/')) {
+            $this->assertEquals(getenv('SKOSMOS_CONFIG_NAME'), GlobalConfig::getConfigFilePath());
+        } else {
+            $this->assertStringStartsWith(str_replace(getenv('SKOSMOS_CONFIG_NAME'), '../', '/'), GlobalConfig::getConfigFilePath());
+        }
+    }
 }
-
