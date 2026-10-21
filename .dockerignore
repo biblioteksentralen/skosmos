@@ -19,7 +19,3 @@ ansible.cfg
 docker-compose.yml
 Vagrantfile
 *.md
-tests
-cypress.config.js
-dockerfiles
-Dockerfile
