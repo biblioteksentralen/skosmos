@@ -122,7 +122,7 @@ class GenericSparql
      * @param string $query SPARQL query to perform
      * @return \EasyRdf\Sparql\Result|\EasyRdf\Graph query result
      */
-    protected function query($query)
+    public function query($query)
     {
         $key = $this->endpoint . " " . $query;
         if (!array_key_exists($key, self::$querycache)) {
