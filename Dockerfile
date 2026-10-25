@@ -39,6 +39,13 @@ RUN docker-php-ext-configure opcache --enable-opcache \
         intl \
         xsl
 
+# APCu caches the parsed config.ttl and external resources (skosmos:loadExternalResources) for a day.
+# About 7 KB per resource, and the ~10k NEO terms mapped from Bibbi and WebDewey don't fit in the default 32M.
+RUN pecl install apcu-5.1.28 \
+    && docker-php-ext-enable apcu \
+    && echo 'apc.shm_size=128M' >> "$PHP_INI_DIR/conf.d/docker-php-ext-apcu.ini" \
+    && rm -rf /tmp/pear
+
 # mod_rewrite for Skosmos, mod_proxy for the id service
 RUN a2enmod rewrite expires proxy proxy_http ssl
 
