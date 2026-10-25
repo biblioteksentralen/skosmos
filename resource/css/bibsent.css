@@ -1,0 +1,9 @@
+/* Biblioteksentralen customizations for Skosmos 3 */
+
+/* Welcome text on the landing page (custom-templates/landing-start) */
+.welcome-box {
+    max-width: 60rem;
+}
+.welcome-box h1 {
+    color: var(--landing-vocabulary-list-heading);
+}
