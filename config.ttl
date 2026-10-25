@@ -104,10 +104,11 @@
     dc:subject :cat_general ;
     dc:type mdrtype:TAXONOMY ;
     void:uriSpace "https://id.bs.no/bibbi/";
-    skosmos:groupClass skos:Collection;
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
     skosmos:shortName "Bibbi-emner";
+    # Subjects have neither a hierarchy nor groups
+    skosmos:sidebarViews ( "alphabetical" "changes" ) ;
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showStatistics "true" ;
@@ -131,6 +132,8 @@
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
     skosmos:shortName "Bibbi-komponenter";
+    # Components have neither a hierarchy nor groups
+    skosmos:sidebarViews ( "alphabetical" "changes" ) ;
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showStatistics "true" ;
