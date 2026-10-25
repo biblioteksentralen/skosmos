@@ -135,8 +135,12 @@ class ConceptMappingPropertyValue extends VocabularyDataObject
             return $exvocab->getTitle($lang);
         }
 
-        // @codeCoverageIgnoreStart
         $scheme = $this->resource->get('skos:inScheme');
+        // the external resource may include the label of its scheme, e.g. when the scheme URI doesn't resolve to RDF
+        if ($scheme && ($schemaName = $this->getResourceLabel($scheme))) {
+            return $schemaName;
+        }
+        // @codeCoverageIgnoreStart
         if ($scheme) {
             $schemeResource = $this->model->getResourceFromUri($scheme->getUri());
             if ($schemeResource) {
