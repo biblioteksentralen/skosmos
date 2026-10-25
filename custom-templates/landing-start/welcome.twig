@@ -1,33 +1,33 @@
 <div class="welcome-box px-3 py-4">
   {% if request.lang == 'nn' %}
-  <h1 class="fs-3 fw-bold">Velkomen til vokabulartenesta</h1>
+  <h1 class="fs-3 fw-bold">Velkomen til vokabulartenesta til Biblioteksentralen</h1>
   <p>
-    Her publiserer vi opne vokabular frå Biblioteksentralen og andre.
-    Tenesta har opne programmeringsgrensesnitt.
-  </p>
-  <p>
-    OBS: Data er ikkje oppdaterte sidan mai 2025 på grunn av byte av internsystem i Biblioteksentralen.
-    Det er ikkje endeleg avgjort om tenesta skal førast vidare slik ho er eller ikkje.
+    Den Skosmos-baserte tenesta tilbyr opne RDF/SKOS-data for Bibbi-emne og mappingar
+    til Neo (Norske emneord), WebDewey og BARE.
+    Emnestrengane i Bibbi-emne har <tt>mads:componentList</tt>-relasjonar
+    til komponentane (Bibbi-komponentar), som på si side har mappingar til Neo (stader og konsept),
+    BARE (agentar) og BMDB (verk).
+    Arbeidet med å mappe alle Bibbi-komponentane til Neo, BARE og BMDB er pågåande.
   </p>
   {% elseif request.lang == 'en' %}
-  <h1 class="fs-3 fw-bold">Welcome to the vocabulary service</h1>
+  <h1 class="fs-3 fw-bold">Welcome to Biblioteksentralen's vocabulary service</h1>
   <p>
-    Here we publish open vocabularies from Biblioteksentralen and others.
-    The service provides open APIs.
-  </p>
-  <p>
-    Note: The data has not been updated since May 2025 due to a change of internal systems at Biblioteksentralen.
-    It has not yet been decided whether the service will be continued in its current form.
+    This Skosmos-based service provides open RDF/SKOS data for Bibbi subjects and mappings
+    to Neo (Norwegian subject headings), WebDewey and BARE.
+    The subject strings in Bibbi subjects have <tt>mads:componentList</tt> relations
+    to their components (Bibbi components), which in turn are mapped to Neo (places and concepts),
+    BARE (agents) and BMDB (works).
+    Work on mapping all the Bibbi components to Neo, BARE and BMDB is ongoing.
   </p>
   {% else %}
-  <h1 class="fs-3 fw-bold">Velkommen til vokabulartjenesten</h1>
+  <h1 class="fs-3 fw-bold">Velkommen til Biblioteksentralens vokabulartjeneste</h1>
   <p>
-    Her publiserer vi åpne vokabularer fra Biblioteksentralen og andre.
-    Tjenesten har åpne programmeringsgrensesnitt.
-  </p>
-  <p>
-    OBS: Data er ikke oppdatert siden mai 2025 grunnet bytte av internsystemer i Biblioteksentralen.
-    Det er ikke endelig besluttet om tjenesten skal videreføres som den er eller ikke.
+    Den Skosmos-baserte tjenesten tilbyr åpne RDF/SKOS-data for Bibbi-emner og mappinger
+    til Neo (Norske emneord), WebDewey og BARE.
+    Emnestrengene i Bibbi-emner har <tt>mads:componentList</tt>-relasjoner
+    til komponentene (Bibbi-komponenter), som på sin side har mappinger til Neo (steder og konsepter),
+    BARE (agenter) og BMDB (verk).
+    Arbeidet med å mappe alle Bibbi-komponenter til Neo, BARE og BMDB er pågående.
   </p>
   {% endif %}
 </div>
