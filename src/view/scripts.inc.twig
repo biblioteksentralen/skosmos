@@ -7,13 +7,15 @@ window.SKOSMOS = {
   "lang": "{{ request.lang }}",
   "vocab": "{{ request.vocabid }}",
   "pageType": "{{ pageType }}",
-  "vocab_list": { {% for key, vocabs in request.vocabList %}{% for key2, value in vocabs %}"{{ value.resource.localname }}": "{{ value.config.shortname }}"{% if not loop.last %}, {% endif %}
+  "vocab_list": { {% for key, vocabs in request.vocabList %}{% for key2, value in vocabs %}{{ value.resource.localname|json_encode|raw }}: {"short": {{ value.config.shortname|json_encode|raw }}, "title": {{ value.config.title|json_encode|raw }}}{% if not loop.last %}, {% endif %}
 {% endfor %}{% if not loop.last %}, {% endif %}
 {% endfor %}  },
   "vocab_id": [ {% for vocab in request.vocabid %} "{{ vocab }}"{% if not loop.last %},
   {% endif %}{% endfor %}],
+  "search_vocabs": [ {% for vocab in search_vocabs|default([]) %}"{{ vocab.getId() }}"{% if not loop.last %}, {% endif %}{% endfor %} ],
   "waypoint_results": {{ parameters ? parameters.searchLimit : "null" }},
   "search_count": {{ search_count ? search_count : "null" }},
+  "search_query": {{ request.getQueryParamRaw('q')|json_encode|raw }},
   "search_results_size": {{ GlobalConfig.searchResultsSize }},
   {% if request.page == "page" and concept -%}
   "prefLabels": [{"lang": "{{ concept.label.lang }}", "label": "{{ concept.label }}"}{% for data in concept.foreignLabels %}{% for literal in data.prefLabel %}, {"lang": "{{ literal.lang }}", "label": "{{ literal.label }}"}{% endfor %}{% endfor %}],
@@ -26,6 +28,7 @@ window.SKOSMOS = {
   "showConceptSchemesInHierarchy": {{ request.vocab.config.showConceptSchemesInHierarchy ? "true" : "false" }},
   "uriSpace": {% if request.vocab.uriSpace %}"{{ request.vocab.uriSpace }}"{% else %}null{% endif ~%},
   "vocShortName": "{{ request.vocab.config.shortname }}",
+  "showTopConcepts": {{ vocab.config.showTopConcepts ? "true" : "false" }},
   {%- endif %}
   {%- if plugin_params ~%}
   "pluginParameters": {{ plugin_params|raw }},
@@ -80,19 +83,23 @@ window.SKOSMOS = {
     }
   }
 
-  async function ensureCollator(locale) {
-    if (needsCollatorPolyfill(locale)) {
-      await import('./node_modules/@formatjs/intl-collator/polyfill-force.js')
-    }
-  }
-
   // global Promise for loading the polyfill on-demand
-  let collatorPromise = null
+  let collatorPromise = Promise.resolve()
+  const checkedCollatorLocales = new Set()
 
-  window.getIntlCollatorReady = function () {
-    if (!collatorPromise) {
-      const locale = window.SKOSMOS.content_lang || window.SKOSMOS.lang
-      collatorPromise = ensureCollator(locale)
+  // Load the collator polyfill (if the browser lacks support for `locale`) and
+  // resolve once it is ready. Callers pass the locale they sort by.
+  window.getIntlCollatorReady = function (locale) {
+    if (!checkedCollatorLocales.has(locale)) {
+      checkedCollatorLocales.add(locale)
+      if (needsCollatorPolyfill(locale)) {
+        // polyfill-force.js is locale-complete and idempotent, so one shared
+        // promise covers every locale; we just chain the load if this locale
+        // is the first found to need it
+        collatorPromise = collatorPromise.then(() =>
+          import('./node_modules/@formatjs/intl-collator/polyfill-force.js')
+        )
+      }
     }
     return collatorPromise
   }

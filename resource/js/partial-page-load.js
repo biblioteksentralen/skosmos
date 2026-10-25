@@ -101,6 +101,9 @@ const partialPageLoad = (event, pageUri) => {
       // updating url and history when clicking on concept links
       if (event.type !== 'popstate' && window.history.pushState) { window.history.pushState({ url: pageUri }, '', pageUri) }
 
+      // updating skip to main content link
+      document.getElementById('skiptocontent').setAttribute('href', pageUri + '#main-content')
+
       // concept page HTML
       const conceptHTML = document.createElement('div')
       conceptHTML.innerHTML = data.trim()
@@ -120,7 +123,11 @@ const partialPageLoad = (event, pageUri) => {
           onTranslationReady(() => {
             // Prevent a race condition
             if (document.querySelector('#hierarchy').classList.contains('disabled')) {
-              document.querySelector('#hierarchy').dataset.title = $t('hierarchy-disabled-help')
+              if (window.SKOSMOS.showTopConcepts) {
+                document.querySelector('#hierarchy').dataset.title = $t('hierarchy-disabled-group-page-help')
+              } else {
+                document.querySelector('#hierarchy').dataset.title = $t('hierarchy-disabled-help')
+              }
             }
           })
         } else { // Otherwise remove disabled class and tooltip text

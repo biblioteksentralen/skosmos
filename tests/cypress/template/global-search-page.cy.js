@@ -25,6 +25,22 @@ describe('Global search page', () => {
     cy.get('link[rel="canonical"]').should('have.attr', 'href', expectedUrl);
     cy.get('head meta[property="og:url"]').should('have.attr', 'content', expectedUrl);
   })
+  it('Search bar is visible by default and the search field contains the search query', () => {
+      cy.visit(`/en/search?clang=en&q=${term}`)
+
+      // The search bar should be expanded on the search results page
+      cy.get('#global-search-bar').should('have.class', 'show')
+      cy.get('#global-search-toggle').should('not.have.class', 'collapsed').and('have.attr', 'aria-expanded', 'true')
+
+      // The search field should be pre-filled with the query from the URL
+      cy.get('#search-field').should('have.value', term)
+  })
+  it('Search bar is hidden by default on the landing page', () => {
+      cy.visit('/en/')
+
+      cy.get('#global-search-bar').should('not.have.class', 'show')
+      cy.get('#global-search-toggle').should('have.class', 'collapsed').and('have.attr', 'aria-expanded', 'false')
+  })
   it('Contains correct amount of search results ', () => {
       const count = 1;
       const searchCountTitle = `${count} results for '${term}'`;
@@ -40,7 +56,7 @@ describe('Global search page', () => {
       cy.visit(`/en/search?clang=en&q=${term}`)
 
       //Check that there is a search result that contains a type icon
-      cy.get('div.search-result > ul > li > span > i.property-hover.fa-solid.fa-arrows-to-circle')
+      cy.get('div.search-result > ul > li > span > i.property-hover.fa-solid.fa-diamond')
 
       //Check that there is correct amount of different properties for the search result
       cy.get('div.search-result > ul > li').should('have.length', 3)
