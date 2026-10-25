@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php_version: [ "8.4" ]
+        php_version: [ "8.3" ]
         experimental: [ false ]
 
     steps:
