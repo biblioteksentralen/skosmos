@@ -257,6 +257,19 @@ class ConceptMappingPropertyValueTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @covers ConceptMappingPropertyValue::getVocabName
+     */
+    public function testGetVocabNameFromSchemeLabelInExternalResource()
+    {
+        $graph = new EasyRdf\Graph();
+        $graph->addResource('http://example.org/vocab/c1', 'skos:inScheme', 'http://example.org/vocab/');
+        $graph->addLiteral('http://example.org/vocab/', 'skos:prefLabel', new EasyRdf\Literal('Example vocabulary', 'en'));
+        $mocksource = $this->getMockBuilder('EasyRdf\Resource')->disableOriginalConstructor()->getMock();
+        $mapping = new ConceptMappingPropertyValue($this->model, $this->vocab, $graph->resource('http://example.org/vocab/c1'), $mocksource, 'skos:exactMatch', 'en');
+        $this->assertEquals('Example vocabulary', $mapping->getVocabName());
+    }
+
+    /**
      * @covers ConceptMappingPropertyValue::getUri
      */
     public function testGetUri()
