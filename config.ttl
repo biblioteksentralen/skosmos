@@ -107,7 +107,7 @@
     skosmos:groupClass skos:Collection;
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi";
+    skosmos:shortName "Bibbi-emner";
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showStatistics "true" ;
