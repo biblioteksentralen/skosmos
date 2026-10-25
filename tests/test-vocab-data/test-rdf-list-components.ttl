@@ -1,0 +1,5 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Not a vocabulary, only labels for an item in a list in test-rdf-list.ttl
+<http://www.skosmos.skos/rdf-list-components/component> a skos:Concept ;
+    skos:prefLabel "Component in another graph"@en .
