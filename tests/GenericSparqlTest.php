@@ -816,6 +816,39 @@ class GenericSparqlTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @covers GenericSparql::queryLabels
+     * @covers GenericSparql::queryLabel
+     * @covers GenericSparql::filterCachedLabels
+     */
+    public function testQueryLabelsGivesTheSameLabelsAsQueryLabel()
+    {
+        $uris = array(
+            'http://www.skosmos.skos/test/ta112', // prefLabels
+            'http://www.skosmos.skos/test/ta120', // no labels
+            'http://www.skosmos.skos/test-meta/TestClass', // rdfs:label
+            'http://notfound',
+        );
+        $labelcache = new ReflectionProperty('GenericSparql', 'labelcache');
+        $labelcache->setValue(null, array());
+        $expected = array();
+        foreach ($uris as $uri) {
+            foreach (array(null, 'en', 'fi', 'sv') as $lang) {
+                $expected["$uri $lang"] = $this->sparql->queryLabel($uri, $lang);
+            }
+        }
+
+        $this->sparql->queryLabels($uris);
+
+        $this->assertCount(count($uris), $labelcache->getValue());
+        foreach ($uris as $uri) {
+            foreach (array(null, 'en', 'fi', 'sv') as $lang) {
+                $this->assertEquals($expected["$uri $lang"], $this->sparql->queryLabel($uri, $lang), "$uri $lang");
+            }
+        }
+        $labelcache->setValue(null, array());
+    }
+
+    /**
      * @covers GenericSparql::queryLabel
      * @covers GenericSparql::generateLabelQuery
      */

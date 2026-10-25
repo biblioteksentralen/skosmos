@@ -210,6 +210,9 @@ class ConceptPropertyValue extends VocabularyDataObject
             $item = $currentNode->getResource('rdf:first');
             if ($item !== null) {
                 $listItemValue = new ConceptPropertyValue($this->model, $this->vocab, $item, $this->type, $this->clang);
+                if ($listItemValue->isExternal() && $listItemValue->getLabel('', null) === null) {
+                    $this->addListItemLabels($item);
+                }
                 $this->listItems[] = $listItemValue;
             }
             $iteration++;
@@ -227,6 +230,33 @@ class ConceptPropertyValue extends VocabularyDataObject
 
         if ($currentNode !== null && $itemsLimit > 0 && $iteration >= $itemsLimit) {
             $this->listTruncated = true;
+        }
+    }
+
+    /**
+     * Add labels to a list item that isn't in any vocabulary, e.g. a component of a mads:componentList, from the
+     * other graphs at the SPARQL endpoint.
+     */
+    private function addListItemLabels($item)
+    {
+        if ($item->isBNode()) {
+            return;
+        }
+        $config = $this->vocab->getConfig();
+        try {
+            // Without a graph, the label query goes to the default graph, which is the union of all graphs with
+            // tdb2:unionDefaultGraph
+            $dialect = $config->getSparqlDialect() ?? $this->model->getConfig()->getDefaultSparqlDialect();
+            $sparql = $this->model->getSparqlImplementation($dialect, $this->vocab->getEndpoint(), null);
+            $labels = $sparql->queryLabel($item->getUri(), '');
+        } catch (EasyRdf\Http\Exception | EasyRdf\Exception | Throwable $e) {
+            if ($this->model->getConfig()->getLogCaughtExceptions()) {
+                error_log('Caught exception: ' . $e->getMessage());
+            }
+            $labels = null;
+        }
+        foreach ($labels ?? [] as $label) {
+            $item->addLiteral('skos:prefLabel', $label);
         }
     }
 

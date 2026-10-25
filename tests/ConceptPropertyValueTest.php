@@ -293,6 +293,20 @@ class ConceptPropertyValueTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @covers ConceptPropertyValue::getRdfListItems
+     */
+    public function testRdfListItemLabelFromAnotherGraph()
+    {
+        $listValue = $this->getAssertedConceptRdfListPropertyFirstValue('http://www.skosmos.skos/test-rdf-list/components', 1); // NOSONAR - RDF URI, not a web request
+
+        $listItems = $listValue->getRdfListItems();
+        $this->assertCount(2, $listItems);
+        $this->assertEquals('Requirements Gathering', $listItems[0]->getLabel()->getValue());
+        $this->assertEquals('Component in another graph', $listItems[1]->getLabel()->getValue());
+        $this->assertTrue($listItems[1]->isExternal());
+    }
+
+    /**
      * @covers ConceptPropertyValue::isRdfListTruncated
      */
     public function testRdfListNotTruncated()

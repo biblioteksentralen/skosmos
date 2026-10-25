@@ -271,6 +271,16 @@ test:mixed a skos:Concept ;
     skos:definition "A concept with both regular values and an ordered RDF list"@en ;
     skos:topConceptOf test:conceptscheme .
 
+# A list with an item that isn't in this vocabulary, but whose label is in another graph
+# (see test-rdf-list-components.ttl), like the components of a mads:componentList
+test:components a skos:Concept ;
+    skos:inScheme test:conceptscheme ;
+    skosmos:hasRelatedConcept (
+        test:requirements
+        <http://www.skosmos.skos/rdf-list-components/component>
+    ) ;
+    skos:prefLabel "Components"@en .
+
 test:conceptscheme a skos:ConceptScheme ;
     rdfs:label "RDF List Test Vocabulary"@en ;
     dct:modified "2025-12-25T10:00:00+00:00"^^xsd:dateTime ;

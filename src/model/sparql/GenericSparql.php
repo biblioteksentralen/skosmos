@@ -46,6 +46,12 @@ class GenericSparql
     private static $querycache = array();
 
     /**
+     * Labels fetched by queryLabels(), by endpoint, graph and URI, for queryLabel(). Static like $querycache.
+     * @property array $labelcache
+     */
+    private static $labelcache = array();
+
+    /**
      * Requires the following three parameters.
      * @param string $endpoint SPARQL endpoint address.
      * @param string|null $graph Which graph to query: Either an URI, the special value "?graph"
@@ -1547,6 +1553,10 @@ EOQ;
      */
     public function queryLabel($uri, $lang)
     {
+        $key = "$this->endpoint $this->graph $uri";
+        if (array_key_exists($key, self::$labelcache)) {
+            return $this->filterCachedLabels(self::$labelcache[$key], $lang);
+        }
         $query = $this->generateLabelQuery($uri, $lang);
         $result = $this->query($query);
         $ret = array();
@@ -1565,6 +1575,77 @@ EOQ;
             // nonexistent concept
             return null;
         }
+    }
+
+    /**
+     * Query the labels of many URIs with one query per 500 URIs, and keep them for queryLabel() for the rest of the
+     * request. Useful before looking up the labels of many resources one by one.
+     * @param string[] $uris
+     */
+    public function queryLabels($uris)
+    {
+        $uris = array_filter(array_unique($uris), function ($uri) {
+            return !array_key_exists("$this->endpoint $this->graph $uri", self::$labelcache);
+        });
+        $fcl = $this->generateFromClause();
+        foreach (array_chunk($uris, 500) as $chunk) {
+            $values = implode(' ', array_map(function ($uri) {
+                return "<$uri>";
+            }, $chunk));
+            $query = <<<EOQ
+SELECT DISTINCT ?uri ?prop ?label $fcl
+WHERE {
+  VALUES ?uri { $values }
+  ?uri a ?type .
+  OPTIONAL {
+    VALUES ?prop { skos:prefLabel rdfs:label dc:title dc11:title }
+    ?uri ?prop ?label .
+  }
+}
+EOQ;
+            // Labels by property, for the fallback order in generateLabelQuery()
+            $labels = array();
+            foreach ($this->query($query) as $row) {
+                $uri = $row->uri->getUri();
+                $labels[$uri] = $labels[$uri] ?? array();
+                if (isset($row->label)) {
+                    $labels[$uri][$row->prop->getUri()][] = $row->label;
+                }
+            }
+            foreach ($chunk as $uri) {
+                // null for URIs that aren't in the graph, like queryLabel()
+                self::$labelcache["$this->endpoint $this->graph $uri"] = $labels[$uri] ?? null;
+            }
+        }
+    }
+
+    /**
+     * The labels for queryLabel() from those fetched by queryLabels(): those of the first property in the order of
+     * generateLabelQuery() with a label in the language.
+     * @param array|null $labelsByProperty
+     * @param string $lang
+     * @return array|null
+     */
+    private function filterCachedLabels($labelsByProperty, $lang)
+    {
+        if ($labelsByProperty === null) {
+            return null;
+        }
+        foreach (['skos:prefLabel', 'rdfs:label', 'dc:title', 'dc11:title'] as $prop) {
+            $prop = EasyRdf\RdfNamespace::expand($prop);
+            $ret = array();
+            foreach ($labelsByProperty[$prop] ?? array() as $label) {
+                $labelLang = $label->getLang() ?? '';
+                // like langMatches(lang(?label), '$lang')
+                if (!$lang || strcasecmp($labelLang, $lang) === 0 || stripos($labelLang, "$lang-") === 0) {
+                    $ret[$labelLang] = $label;
+                }
+            }
+            if ($ret) {
+                return $ret;
+            }
+        }
+        return array();
     }
 
     /**

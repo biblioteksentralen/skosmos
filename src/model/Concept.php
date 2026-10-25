@@ -512,12 +512,43 @@ class Concept extends VocabularyDataObject implements Modifiable
 
 
     /**
+     * Query the labels of the values that aren't in the graph of the concept with one query per vocabulary, instead
+     * of one or more per value when they're looked up one by one.
+     */
+    private function prefetchExternalLabels()
+    {
+        $vocabs = array();
+        $uris = array();
+        foreach ($this->resource->propertyUris() as $prop) {
+            foreach ($this->resource->allResources("<$prop>") as $value) {
+                if ($value->isBNode() || $value->label() !== null) {
+                    continue;
+                }
+                foreach ($this->model->getVocabulariesForUri($value->getUri()) as $vocab) {
+                    $vocabs[$vocab->getId()] = $vocab;
+                    $uris[$vocab->getId()][] = $value->getUri();
+                }
+            }
+        }
+        foreach ($vocabs as $id => $vocab) {
+            try {
+                $vocab->getSparql()->queryLabels($uris[$id]);
+            } catch (EasyRdf\Http\Exception | EasyRdf\Exception | Throwable $e) {
+                if ($this->model->getConfig()->getLogCaughtExceptions()) {
+                    error_log('Caught exception: ' . $e->getMessage());
+                }
+            }
+        }
+    }
+
+    /**
      * Iterates over all the properties of the concept and returns those in an array.
      * @param string[]|null $allowedProperties List of properties to include, or null to include all.
      * @return array
      */
     public function getProperties($allowedProperties = null)
     {
+        $this->prefetchExternalLabels();
         $properties = array();
         $duplicates = array();
         $propertiesWithValues = array();

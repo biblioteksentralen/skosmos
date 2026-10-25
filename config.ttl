@@ -98,26 +98,48 @@
 # .
 
 :bibbi a skosmos:Vocabulary, void:Dataset ;
-    dc:title "Bibbi autoriteter"@nb,
-        "Bibbi autoritetar"@nn,
-        "Bibbi authorities"@en ;
+    dc:title "Bibbi-emner"@nb,
+        "Bibbi-emne"@nn,
+        "Bibbi subjects"@en ;
     dc:subject :cat_general ;
     dc:type mdrtype:TAXONOMY ;
     void:uriSpace "https://id.bs.no/bibbi/";
     skosmos:groupClass skos:Collection;
     skosmos:language "nb", "nn";
     skosmos:defaultLanguage "nb";
-    skosmos:shortName "Bibbi";
+    skosmos:shortName "Bibbi-emner";
+    skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
+    skosmos:showTopConcepts "false";
+    skosmos:showStatistics "true" ;
+    skosmos:marcSourceCode "bibbi" ;
+    skosmos:useModified "true";
+    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
+    void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
+    skosmos:sparqlGraph <https://graph.bs.no/bibbi> ;
+    skosmos:mainConceptScheme <https://id.bs.no/bibbi-subjects/> ;
+.
+
+# The components of the Bibbi subjects. They share the URI space with the subjects, so Skosmos looks up which
+# vocabulary a Bibbi URI belongs to. The works among the components are in the graph https://graph.bs.no/bmdb-works.
+:bibbi-components a skosmos:Vocabulary, void:Dataset ;
+    dc:title "Bibbi-komponenter"@nb,
+        "Bibbi-komponentar"@nn,
+        "Bibbi components"@en ;
+    dc:subject :cat_general ;
+    dc:type mdrtype:TAXONOMY ;
+    void:uriSpace "https://id.bs.no/bibbi/";
+    skosmos:language "nb", "nn";
+    skosmos:defaultLanguage "nb";
+    skosmos:shortName "Bibbi-komponenter";
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     skosmos:showTopConcepts "false";
     skosmos:showStatistics "true" ;
     skosmos:marcSourceCode "bibbi" ;
     skosmos:useModified "true";
     skosmos:showPropertyInSearch schema:birthDate , bs:nationality ;
-    # void:dataDump <http://api.finto.fi/download/ysa/ysa-skos.ttl> ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
-    skosmos:sparqlGraph <https://graph.bs.no/bibbi> ;
-    skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
+    skosmos:sparqlGraph <https://graph.bs.no/bibbi-components> ;
+    skosmos:mainConceptScheme <https://id.bs.no/bibbi-components/> ;
     # Fetch the labels of mapped NEO terms from id.nb.no (cached for a day with APCu)
     skosmos:loadExternalResources true ;
 .

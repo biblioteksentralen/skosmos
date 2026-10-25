@@ -619,6 +619,17 @@ class Model
      */
     public function guessVocabularyFromURI($uri, $preferredVocabId = null)
     {
+        $vocabs = $this->getVocabulariesForUri($uri);
+        return $vocabs ? $this->disambiguateVocabulary($vocabs, $uri, $preferredVocabId) : null;
+    }
+
+    /**
+     * Get the vocabularies with the URI space of a URI.
+     * @param string $uri URI of a resource
+     * @return Vocabulary[]
+     */
+    public function getVocabulariesForUri($uri)
+    {
         if ($this->vocabsByUriSpace === null) { // initialize cache
             $this->vocabsByUriSpace = array();
             foreach ($this->getVocabularies() as $voc) {
@@ -633,19 +644,18 @@ class Model
         $res = new EasyRdf\Resource($uri);
         $namespace = substr(strval($uri), 0, -strlen(strval($res->localName())));
         if ($namespace && array_key_exists($namespace, $this->vocabsByUriSpace)) {
-            $vocabs = $this->vocabsByUriSpace[$namespace];
-            return $this->disambiguateVocabulary($vocabs, $uri, $preferredVocabId);
+            return $this->vocabsByUriSpace[$namespace];
         }
 
         // didn't work, try to match with each URI space separately
         foreach ($this->vocabsByUriSpace as $urispace => $vocabs) {
             if (strpos($uri, $urispace) === 0) {
-                return $this->disambiguateVocabulary($vocabs, $uri, $preferredVocabId);
+                return $vocabs;
             }
         }
 
         // not found
-        return null;
+        return array();
     }
 
     /**
