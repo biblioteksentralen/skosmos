@@ -30,7 +30,8 @@
     skosmos:sparqlCollationEnabled false ;
     # HTTP client configuration
     skosmos:sparqlTimeout 150 ;  # Needed mainly for the vocabularyStatistics call, which can take ~ 120 secs
-    skosmos:httpTimeout 5 ;
+    # Timeout for fetching external resources (skosmos:loadExternalResources), e.g. NEO terms from id.nb.no
+    skosmos:httpTimeout 2 ;
     # customize the service name
     skosmos:serviceName "Biblioteksentralens vokabulartjeneste" ;
     # customize the base element. Set this if the automatic base url detection doesn't work. For example setups behind a proxy.
@@ -117,6 +118,8 @@
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/bibbi> ;
     skosmos:mainConceptScheme <https://id.bs.no/bibbi/> ;
+    # Fetch the labels of mapped NEO terms from id.nb.no (cached for a day with APCu)
+    skosmos:loadExternalResources true ;
 .
 
 # :ex1 a skosmos:Vocabulary, void:Dataset ;
@@ -178,6 +181,8 @@
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/webdewey> ;
+    # Fetch the labels of mapped NEO terms from id.nb.no (cached for a day with APCu)
+    skosmos:loadExternalResources true ;
 .
 
 :categories a skos:ConceptScheme;
