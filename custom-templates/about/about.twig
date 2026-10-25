@@ -1,0 +1,38 @@
+{% set feedbackUrl = 'feedback' | global_url(request.lang, request.contentLang, null, false) %}
+{% if request.lang == 'nn' %}
+<h2 class="fs-4">Biblioteksentralen si vokabularteneste</h2>
+<p>
+  Vokabulartenesta inneheld opne vokabular frå Biblioteksentralen og andre.
+  Tenesta har erstatta den gamle betalingstenesta for Bibbi autoritetar.
+  Saknar du noko her, er det berre å <a href="{{ feedbackUrl }}">ta kontakt</a>.
+</p>
+<h2 class="fs-4">Om Skosmos</h2>
+<p>
+  Skosmos er ei nettbasert open programvare for å navigere i SKOS-baserte vokabular.
+</p>
+<p><a href="https://github.com/NatLibFi/Skosmos">Skosmos på GitHub</a></p>
+{% elseif request.lang == 'en' %}
+<h2 class="fs-4">Biblioteksentralen vocabulary service</h2>
+<p>
+  The vocabulary service contains open vocabularies from Biblioteksentralen and others.
+  It has replaced the old subscription service for Bibbi authorities.
+  If you are missing something, please <a href="{{ feedbackUrl }}">get in touch</a>.
+</p>
+<h2 class="fs-4">About Skosmos</h2>
+<p>
+  Skosmos is a web based open source ontology browser.
+</p>
+<p><a href="https://github.com/NatLibFi/Skosmos">Skosmos GitHub repository</a></p>
+{% else %}
+<h2 class="fs-4">Biblioteksentralens vokabulartjeneste</h2>
+<p>
+  Vokabulartjenesten inneholder åpne vokabularer fra Biblioteksentralen og andre.
+  Tjenesten har erstattet den gamle betalingstjenesten for Bibbi autoriteter.
+  Savner du noe her, er det bare å <a href="{{ feedbackUrl }}">ta kontakt</a>.
+</p>
+<h2 class="fs-4">Om Skosmos</h2>
+<p>
+  Skosmos er en web-basert åpen programvare for å navigere i SKOS-baserte vokabularer.
+</p>
+<p><a href="https://github.com/NatLibFi/Skosmos">Skosmos på GitHub</a></p>
+{% endif %}
