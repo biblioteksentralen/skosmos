@@ -1,6 +1,6 @@
 ARG PHP_VERSION=8.3
 ARG COMPOSER_VERSION=2.9
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 
 # Stage 1: Composer dependencies
 FROM composer:${COMPOSER_VERSION} AS composer-installer
