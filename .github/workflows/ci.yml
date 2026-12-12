@@ -9,6 +9,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Default for jobs without their own permissions block.
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
