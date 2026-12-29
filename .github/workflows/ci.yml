@@ -66,6 +66,8 @@ jobs:
         run: npm install
 
       - name: Check PHP code style
+        env:
+          PHP_CS_FIXER_IGNORE_ENV: 1  # it doesn't officially support PHP 8.6 yet
         run: ./vendor/bin/php-cs-fixer fix src --diff --dry-run
 
       - name: Check JavaScript code style
