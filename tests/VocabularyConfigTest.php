@@ -17,6 +17,17 @@ class VocabularyConfigTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @covers VocabularyConfig::getResultDistinguisher
+     */
+    public function testGetResultDistinguisher()
+    {
+        $vocab = $this->model->getVocabulary('dup');
+        $actual = $vocab->getConfig()->getResultDistinguisher();
+        $expected = "<http://www.w3.org/2004/02/skos/core#broader>|<http://purl.org/dc/terms/source>";
+        $this->assertEquals($expected, $actual);
+    }
+
+    /**
      * @covers VocabularyConfig::getIndexClasses
      */
     public function testGetIndexClassesNotSet()
@@ -410,6 +421,24 @@ class VocabularyConfigTest extends PHPUnit\Framework\TestCase
     {
         $vocab = $this->model->getVocabulary('changes');
         $this->assertEquals(true, $vocab->getConfig()->getShowDeprecatedChanges());
+    }
+
+    /**
+     * @covers VocabularyConfig::getChangeListCutoffDays
+     */
+    public function testGetChangeListCutoffDaysNotSet()
+    {
+        $vocab = $this->model->getVocabulary('changes');
+        $this->assertNull($vocab->getConfig()->getChangeListCutoffDays());
+    }
+
+    /**
+     * @covers VocabularyConfig::getChangeListCutoffDays
+     */
+    public function testGetChangeListCutoffDaysSet()
+    {
+        $vocab = $this->model->getVocabulary('changesCutoff');
+        $this->assertEquals(30, $vocab->getConfig()->getChangeListCutoffDays());
     }
 
     /**

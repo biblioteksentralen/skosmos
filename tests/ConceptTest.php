@@ -339,7 +339,7 @@ class ConceptTest extends PHPUnit\Framework\TestCase
                 restore_error_handler();
                 throw new UserWarning( $errstr, $errno );
             },
-            E_ALL
+            E_ALL & ~E_DEPRECATED // EasyRdf uses mb_eregi(), deprecated in PHP 8.6
         );
 
         $vocab = $this->model->getVocabulary('test');

@@ -1,5 +1,5 @@
-ARG PHP_VERSION=8.3
-ARG COMPOSER_VERSION=2.9
+ARG PHP_VERSION=8.6
+ARG COMPOSER_VERSION=2.11
 ARG NODE_VERSION=26
 
 # Stage 1: Composer dependencies
@@ -26,25 +26,35 @@ RUN npm install --ignore-scripts --omit=dev
 # Stage 3: Runtime
 FROM php:${PHP_VERSION}-apache
 
+ARG APCU_VERSION=5.2.0
+ARG APCU_SHA256=3ee4330c8405c30f2befa8af0824d634cd8a08abf0393f999a56d2e44069281b
+
 RUN apt-get update \
     && apt-get -y install --no-install-recommends \
         libicu-dev \
+        libonig-dev \
         libxslt-dev \
         msmtp \
     && rm -rf /var/lib/apt/lists/*
 
-RUN docker-php-ext-configure opcache --enable-opcache \
-    && docker-php-ext-install \
-        opcache \
+# OPcache is built into PHP since 8.5, and the image doesn't have mbstring since 8.6
+RUN docker-php-ext-install -j"$(nproc)" \
         intl \
+        mbstring \
         xsl
 
 # APCu caches the parsed config.ttl and external resources (skosmos:loadExternalResources) for a day.
 # About 7 KB per resource, and the ~10k NEO terms mapped from Bibbi and WebDewey don't fit in the default 32M.
-RUN pecl install apcu-5.1.28 \
-    && docker-php-ext-enable apcu \
+# Built from the release tarball, since the PHP 8.6 image doesn't have pecl.
+RUN curl -sSfL -o /tmp/apcu.tgz "https://pecl.php.net/get/apcu-${APCU_VERSION}.tgz" \
+    && echo "${APCU_SHA256}  /tmp/apcu.tgz" | sha256sum -c - \
+    && docker-php-source extract \
+    && mkdir /usr/src/php/ext/apcu \
+    && tar xzf /tmp/apcu.tgz -C /usr/src/php/ext/apcu --strip-components=1 \
+    && docker-php-ext-install -j"$(nproc)" apcu \
     && echo 'apc.shm_size=128M' >> "$PHP_INI_DIR/conf.d/docker-php-ext-apcu.ini" \
-    && rm -rf /tmp/pear
+    && docker-php-source delete \
+    && rm /tmp/apcu.tgz
 
 # mod_rewrite for Skosmos, mod_proxy for the id service
 RUN a2enmod rewrite expires proxy proxy_http ssl

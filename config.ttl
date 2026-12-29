@@ -203,6 +203,8 @@
     skosmos:searchByNotation "true";
     skosmos:shortName "WebDewey";
     skosmos:useModified "true";
+    # Updated by hand and rarely, so the default of 365 days would give an empty list of changes
+    skosmos:changeListCutoffDays 0 ;
     skosmos:feedbackRecipient "kundeservice@bibsent.no" ;
     void:sparqlEndpoint <http://fuseki_cache/ds/sparql> ;
     skosmos:sparqlGraph <https://graph.bs.no/webdewey> ;
