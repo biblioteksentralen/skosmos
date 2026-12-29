@@ -75,6 +75,8 @@
     skosmos:feedbackHoneypotEnabled false ;
     # default time a user must wait before submitting a form
     skosmos:feedbackHoneypotTime 2 ;
+    # disable the change list cutoff so that test vocabularies with old dates are included
+    skosmos:changeListCutoffDays 0 ;
     # plugins to activate for the whole installation (including all vocabularies)
     skosmos:globalPlugins ("alpha" "Bravo" "charlie") .
 
@@ -123,6 +125,15 @@
     skosmos:language "en" ;
     skosmos:alphabeticalListQualifier skos:broader ;
     skosmos:sparqlGraph <http://www.skosmos.skos/test-qualified-broader/> .
+
+:dup a skosmos:Vocabulary, void:Dataset ;
+    dc:title "Concept scheme for duplicate labels"@en ;
+	dc:subject :cat_science ;
+	skosmos:language "en";
+	void:uriSpace "http://www.skosmos.skos/dup/" ;
+	void:dataDump <http://skosmos.skos/dump/test/dup/> ;
+	skosmos:resultDistinguisher "<http://www.w3.org/2004/02/skos/core#broader>|<http://purl.org/dc/terms/source>";
+	skosmos:sparqlGraph <http://www.skosmos.skos/dup/> .
 
 :yso a skosmos:Vocabulary, void:Dataset ;
     dc:title "YSO - Yleinen suomalainen ontologia (arkeologia)"@fi,
@@ -242,6 +253,18 @@
 	skosmos:indexShowClass meta:TestClass, meta:TestClass2;
 	skosmos:sparqlGraph <http://www.skosmos.skos/groups/> .
 
+:groupsort a skosmos:Vocabulary, void:Dataset ;
+	dc11:title "Group sorting test vocab"@en ;
+	dc:subject :cat_general ;
+	void:uriSpace "http://www.skosmos.skos/groups-sort/";
+	skosmos:groupClass skos:Collection ;
+	skosmos:defaultSidebarView "groups" ;
+	skosmos:defaultConceptSidebarView "groups" ;
+	skosmos:sidebarViews ( "groups" ) ;
+	skosmos:language "en" ;
+	skosmos:defaultLanguage "en" ;
+	skosmos:sparqlGraph <http://www.skosmos.skos/groups-sort/> .
+
 
 :test-concept-schemes a skosmos:Vocabulary, void:Dataset ;
 	dc11:title "Test concept schemes"@en ;
@@ -345,6 +368,14 @@
 	skosmos:language "en";
 	skosmos:showDeprecatedChanges true ;
 	skosmos:sparqlGraph <http://www.skosmos.skos/changes/> .
+
+:changesCutoff a skosmos:Vocabulary, void:Dataset ;
+	dc11:title "A vocabulary for testing the change list cutoff"@en ;
+	dc:subject :cat_general ;
+	void:uriSpace "http://www.skosmos.skos/changesCutoff/";
+	skosmos:language "en";
+	skosmos:changeListCutoffDays 30 ;
+	skosmos:sparqlGraph <http://www.skosmos.skos/changesCutoff/> .
 
 :changesDefaultView a skosmos:Vocabulary, void:Dataset ;
 	dc11:title "A vocabulary for testing the change list creation with changes as default view"@en ;

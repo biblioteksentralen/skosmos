@@ -39,6 +39,17 @@ describe('Vocabulary home page', () => {
     // check that the vocabulary title is correct
     cy.get('#vocab-title > a').invoke('text').should('contain', 'Test ontology')
   })
+  it('Contains URI from default concept scheme', () => {
+    cy.visit('/test/en') // go to the "Test ontology" home page
+    // expected URI should be the same as Test ontology's skosmos:mainConceptScheme
+    const expectedUri = 'http://www.skosmos.skos/test/conceptscheme'
+    cy.contains('#main-content .property-label h3', /^URI$/)
+      .should('have.length', 1)
+      .closest('.row.property')
+      .find('.property-value ul li')
+      .should('have.length', 1)
+      .and('have.text', expectedUri)
+  })
   it('Vocabulary property label is overridden', () => {
     cy.visit('/conceptPropertyLabels/en/')
     // Loop through all .row.property and if the element has a .property-value ul li with text "Overridden property value", check the label and title of the .property-label for this row
@@ -192,9 +203,9 @@ describe('Vocabulary home page', () => {
         cy.get('#term-stats')
           .contains('tr', language)
           .within(() => {
-            cy.get('td').eq(1).should('have.text', prefLabel)
-            cy.get('td').eq(2).should('have.text', altLabel)
-            cy.get('td').eq(3).should('have.text', hiddenLabel)
+            cy.get('td').eq(1).find('span').eq(1).should('have.text', prefLabel)
+            cy.get('td').eq(2).find('span').eq(1).should('have.text', altLabel)
+            cy.get('td').eq(3).find('span').eq(1).should('have.text', hiddenLabel)
           })
       })
       
@@ -236,9 +247,9 @@ describe('Vocabulary home page', () => {
         cy.get('#term-stats')
           .contains('tr', language)
           .within(() => {
-            cy.get('td').eq(1).should('have.text', prefLabel)
-            cy.get('td').eq(2).should('have.text', altLabel)
-            cy.get('td').eq(3).should('have.text', hiddenLabel)
+            cy.get('td').eq(1).find('span').eq(1).should('have.text', prefLabel)
+            cy.get('td').eq(2).find('span').eq(1).should('have.text', altLabel)
+            cy.get('td').eq(3).find('span').eq(1).should('have.text', hiddenLabel)
           })
       })
       

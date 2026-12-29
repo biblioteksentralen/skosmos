@@ -514,6 +514,27 @@ class GenericSparqlTest extends PHPUnit\Framework\TestCase
         $this->assertEquals($expected, $actual);
     }
 
+  /**
+     * @covers GenericSparql::queryConcepts
+     * @covers GenericSparql::generateConceptSearchQueryInner
+     * @covers GenericSparql::generateConceptSearchQuery
+     */
+    public function testQueryConceptsResultDistinguisher()
+    {
+        $voc = $this->model->getVocabulary('dup');
+        $this->params->method('getSearchTerm')->will($this->returnValue('Identical label*'));
+        $this->params->method('getVocabs')->will($this->returnValue(array($voc)));
+        $this->params->method('getUnique')->willReturn(true);
+
+        $sparql = new GenericSparql($this->endpoint, '?graph', $this->model);
+        $actual = $sparql->queryConcepts(array($voc), null, $this->params->getUnique(), $this->params);
+
+        $distinguisherLabels = array_column($actual, 'distinguisherLabels');
+
+        $this->assertTrue(in_array('Authored term', $distinguisherLabels[0]));
+        $this->assertTrue(in_array('Broad label', $distinguisherLabels[1]));
+    }
+
     /**
      * @covers GenericSparql::queryConceptScheme
      * @covers GenericSparql::generateQueryConceptSchemeQuery
@@ -1214,6 +1235,41 @@ class GenericSparqlTest extends PHPUnit\Framework\TestCase
         $this->assertTrue($actual[0]['deprecated']);  // 'No replacement'
         $this->assertTrue($actual[1]['deprecated']);  // 'Fourth date'
         $this->assertFalse($actual[2]['deprecated']); // 'Hurr Durr'
+    }
+
+    /**
+     * @covers GenericSparql::queryChangeList
+     * @covers GenericSparql::generateChangeListQuery
+     * @covers GenericSparql::transFormChangeListResults
+     */
+    public function testQueryChangeListCutoffEnabled()
+    {
+        $voc = $this->model->getVocabulary('changesCutoff');
+        $graph = $voc->getGraph();
+        $sparql = new GenericSparql($this->endpoint, $graph, $this->model);
+        // with a 30 day cutoff, only the future-dated concepts should be returned,
+        // both xsd:dateTime and xsd:date literals must be taken into account
+        $actual = $sparql->queryChangeList('dc:created', 'en', 0, 10, false, 30);
+        $labels = array();
+        foreach ($actual as $concept) {
+            $labels[] = $concept['prefLabel'];
+        }
+        $this->assertEquals(array('Future concept', 'Future date concept'), $labels);
+    }
+
+    /**
+     * @covers GenericSparql::queryChangeList
+     * @covers GenericSparql::generateChangeListQuery
+     * @covers GenericSparql::transFormChangeListResults
+     */
+    public function testQueryChangeListCutoffDisabled()
+    {
+        $voc = $this->model->getVocabulary('changesCutoff');
+        $graph = $voc->getGraph();
+        $sparql = new GenericSparql($this->endpoint, $graph, $this->model);
+        // with the cutoff disabled (0 days), all four concepts should be returned
+        $actual = $sparql->queryChangeList('dc:created', 'en', 0, 10, false, 0);
+        $this->assertEquals(4, sizeof($actual));
     }
 
 

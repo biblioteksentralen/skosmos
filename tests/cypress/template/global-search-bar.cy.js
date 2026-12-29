@@ -5,8 +5,8 @@ describe('Global search bar', () => {
     cy.get('#global-search-toggle').click()
   })
 
-  it('Vocab-list has 14 vocabularies', () => {
-    cy.get('#vocab-list li').should('have.length', 14)
+  it('Vocab-list has 15 vocabularies', () => {
+    cy.get('#vocab-list li').should('have.length', 15)
   })
 
   it('Vocab-list is sorted alphabetically by short name', () => {
@@ -116,6 +116,21 @@ describe('Global search bar', () => {
     cy.get('#language-list li').contains('label', 'suomi').click()
 
     cy.get('#search-field').type('arkeolog') // even if the search yields no results, there shoulde a single line in the result list
+    cy.get('#search-autocomplete-results', { timeout: 20000 }).should('be.visible').children().should('have.length.greaterThan', 0)
+    cy.get('#search-autocomplete-results').within(() => {
+      cy.get('li').should('have.length', 5)
+    })
+  })
+
+  it('Dropdown search results are displayed for the selected vocabulary and every language, when "all languages" is chosen', () => {
+
+    // Choose the vocabularies altLabel and YSO, select "all languages" for search
+    cy.get('#vocab-list').contains('label', 'YSO').find('input[type="checkbox"]').check({ force: true })
+    cy.get('#vocab-list').contains('label', 'altlabel').find('input[type="checkbox"]').check({ force: true })
+    cy.get('#language-selector .dropdown-toggle').click()
+    cy.get('#language-list li').contains('label', 'kaikki kielet').click()
+
+    cy.get('#search-field').type('ho')
     cy.get('#search-autocomplete-results', { timeout: 20000 }).should('be.visible').children().should('have.length.greaterThan', 0)
     cy.get('#search-autocomplete-results').within(() => {
       cy.get('li').should('have.length', 5)
