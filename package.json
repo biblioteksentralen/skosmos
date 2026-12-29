@@ -17,16 +17,16 @@
     "@formatjs/intl-collator": "^0.2.9",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "bootstrap": "^5.3.*",
-    "vue": "^3.5.43",
-    "vue-i18n": "^11.4.12"
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.7.3"
   },
   "devDependencies": {
-    "axe-core": "^4.13.*",
-    "cypress": "^15.21.1",
+    "axe-core": "^4.14.*",
+    "cypress": "^15.21.2",
     "cypress-axe": "^1.7.*",
     "standard": "^17.1.*"
   },
   "allowScripts": {
-    "cypress@15.21.1": true
+    "cypress@15.21.2": true
   }
 }

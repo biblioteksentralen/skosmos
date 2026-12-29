@@ -34,6 +34,9 @@ if [[ "$APP_ENV" == "prod" ]]; then
     cp "$SCRIPT_DIR/opcache.ini" "$PHP_INI_DIR/conf.d/"
 else
     cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+    # Like in production. Otherwise they're printed before the JSON in REST responses (EasyRdf uses mb_eregi(),
+    # deprecated in PHP 8.6)
+    sed -i "s/^error_reporting = E_ALL$/error_reporting = E_ALL \& ~E_DEPRECATED/" "$PHP_INI_DIR/php.ini"
 fi
 sed -i "s/;date.timezone =.*/date.timezone = UTC/" "$PHP_INI_DIR/php.ini" \
     && sed -i "s/memory_limit = 128M/memory_limit = 348M/" "$PHP_INI_DIR/php.ini" \
